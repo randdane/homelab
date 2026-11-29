@@ -42,7 +42,7 @@ services:
       retries: 10
 
   webserver:
-    image: ghcr.io/paperless-ngx/paperless-ngx:3.0.5
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.5.1
     container_name: paperless-webserver
     restart: unless-stopped
     depends_on:
