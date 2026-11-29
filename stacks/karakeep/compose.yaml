@@ -27,7 +27,7 @@ services:
     # nothing that deploys; it only stops the version moving unannounced.
     # Note the tag carries no `v`, though the GitHub release is tagged
     # v0.33.2.
-    image: ghcr.io/karakeep-app/karakeep:${KARAKEEP_VERSION:-0.33.2}
+    image: ghcr.io/karakeep-app/karakeep:${KARAKEEP_VERSION:-0.35.0}
     container_name: karakeep
     restart: unless-stopped
     environment:
@@ -124,12 +124,16 @@ services:
     # stays "Up" while every archive silently fails.
 
   meilisearch:
-    image: getmeili/meilisearch:v1.41.0
+    image: getmeili/meilisearch:v1.58.0
     container_name: karakeep-meilisearch
     restart: unless-stopped
     environment:
       - TZ=${TZ:-America/Chicago}
       - MEILI_NO_ANALYTICS=true
+      # Meilisearch refuses to open an index written by another minor version.
+      # This migrates it in place at start (a no-op once versions match); the
+      # index is derived from `data`, so the worst case is a rebuild.
+      - MEILI_EXPERIMENTAL_DUMPLESS_UPGRADE=true
       - MEILI_MASTER_KEY=${MEILI_MASTER_KEY:?set MEILI_MASTER_KEY in .env}
     # 127.0.0.1, not localhost: busybox wget resolves localhost to ::1 and
     # Meilisearch listens on IPv4 only -- refused, unhealthy forever.
