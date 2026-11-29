@@ -100,12 +100,12 @@ services:
     # the difference between a bookmark and an archive.
     #
     # Pinned to the Chrome build, not to a karakeep version -- this image is
-    # versioned independently and only ever publishes one such tag at a
-    # time (151.0.7922.47-r1, plus its two per-arch variants, `latest` and
-    # `release`). Deliberately NOT driven by KARAKEEP_VERSION: the two move
-    # apart, and one variable over both would force a fictional pairing.
-    # Verified identical to `release` on 2026-09-04 (sha256:5b19bbb1...).
-    image: ghcr.io/karakeep-app/karakeep-chrome:151.0.7922.47-r1
+    # versioned independently, one tag per Chrome build (plus per-arch
+    # variants, `latest` and `release`). Deliberately NOT driven by
+    # KARAKEEP_VERSION: the two move apart, and one variable over both would
+    # force a fictional pairing. `release` moves ahead of this pin (it was
+    # 158.0.8127.88 on 2026-11-29); bump by hand after a crawl test.
+    image: ghcr.io/karakeep-app/karakeep-chrome:156.0.8078.47-r1
     container_name: karakeep-chrome
     restart: unless-stopped
     # Chrome renders through /dev/shm. Docker's 64 MB default was 94% full
