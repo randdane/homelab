@@ -85,7 +85,7 @@ services:
     #   -> exec: "sh": executable file not found in $PATH
 
   n8n:
-    image: n8nio/n8n:2.35.5
+    image: n8nio/n8n:2.49.8
     container_name: life-queue-n8n
     restart: unless-stopped
     # The ntfy publisher credentials: NTFY_TOPIC and NTFY_TOKEN. One copy on
