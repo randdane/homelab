@@ -133,7 +133,7 @@ services:
       # Meilisearch refuses to open an index written by another minor version.
       # This migrates it in place at start (a no-op once versions match); the
       # index is derived from `data`, so the worst case is a rebuild.
-      - MEILI_EXPERIMENTAL_DUMPLESS_UPGRADE=true
+      - MEILI_UPGRADE_DB=true
       - MEILI_MASTER_KEY=${MEILI_MASTER_KEY:?set MEILI_MASTER_KEY in .env}
     # 127.0.0.1, not localhost: busybox wget resolves localhost to ::1 and
     # Meilisearch listens on IPv4 only -- refused, unhealthy forever.
