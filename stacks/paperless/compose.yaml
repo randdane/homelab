@@ -11,7 +11,7 @@ x-homelab:
 
 services:
   broker:
-    image: redis:7-alpine
+    image: redis:8-alpine
     container_name: paperless-redis
     restart: unless-stopped
     volumes:
