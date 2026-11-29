@@ -24,10 +24,14 @@ WorkingDirectory=@REPO@
 Environment=PATH=@PATH@
 Environment=HOME=@HOME@
 # check_monitors.py exits 2 when it cannot reach the container at all —
-# docker down, Kuma restarting, mid-backup. That is "not checked", not "a
-# broken monitor", and failing on it during the nightly backup window would
-# train this unit to be ignored. Only exit 1 marks the unit failed.
+# docker down or Kuma restarting. That is "not checked", not "a broken
+# monitor". Only exit 1 marks the unit failed.
 SuccessExitStatus=2
+# Skip the run while the nightly backup has its labeled containers stopped.
+# Kuma itself stays up then, so the script cannot tell and reports each
+# stopped target as unreachable: exit 1 on 2026-11-22 and 2026-11-28, both
+# inside homelab-backup's run. A non-zero ExecCondition skips without failing.
+ExecCondition=/bin/sh -c '! systemctl is-active --quiet homelab-backup.service'
 # Probes every monitor with a 10s curl timeout, serially. Five monitors
 # cannot exceed this; a hang in docker exec is caught by the script's own
 # per-probe timeout well before it.
