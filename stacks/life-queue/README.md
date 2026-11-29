@@ -130,7 +130,11 @@ Two paths into the same n8n workflow, and both are needed:
    it exactly once and **never retries**, so a reminder that fires while n8n
    is restarting is gone.
 2. **A 30-minute overdue poll** — the safety net for exactly that. Not
-   hardening; without it, missed reminders are silent.
+   hardening; without it, missed reminders are silent. The interval counts
+   from n8n's start, not the clock: on 2.49.8 the poll ran 19:30:47, then
+   restarted at 19:45:51 and next ran 20:16:03 (2026-11-29). After a restart,
+   the first poll comes up to 30 minutes later, so wait that long before
+   calling it broken.
 
 Webhooks are registered **per project**, so a new project has no reminders
 until they are registered for it. Re-run `scripts/import.py webhooks` in the

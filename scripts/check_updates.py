@@ -894,7 +894,7 @@ def main():
                       f"  stacks/{stack}/Dockerfile and the `image:` tag "
                       f"together. For the same tag\n"
                       f"  rebuilt upstream, edit nothing. Either way:\n"
-                      f"       docker pull {base}   # the NEW tag, if you bumped it\n"
+                      f"       docker pull {base}   # always: build --pull leaves Cup's local tag stale\n"
                       f"       docker compose build --pull && docker compose "
                       f"up -d\n{CUP_REFRESH}", file=sys.stderr)
         sys.exit(1)

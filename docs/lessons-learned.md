@@ -2045,3 +2045,39 @@ cannot be undone by a desktop setting.
 
 The accidental power cycle was also a free test of the host's quiesce: after
 the cold boot no container started and no disabled service came back.
+
+---
+
+## 36. An upgrade can break the monitor while the service stays fine, so verify the monitor too
+
+Paperless 3.0.5 -> 3.5.1 (2026-11-29) passed every check of the app itself:
+migrations ran, two documents present, the owner logged in through Authentik.
+For 1.4 hours afterwards its Uptime Kuma monitor was red with HTTP 400, and
+only `homelab-monitor-check` noticed (`red 1.4h while other monitors are green
+-- suspect the check`).
+
+**Cause:** 3.5 enforces Django's `ALLOWED_HOSTS` from `PAPERLESS_URL`, so a
+request whose Host header is not the public name or `localhost` gets
+`DisallowedHost` and a 400. Kuma addresses the container by name
+(`http://paperless-webserver:8000`, lessons-learned 25). Fixed with
+`PAPERLESS_ALLOWED_HOSTS=paperless-webserver`, which *adds* to the defaults
+(Paperless's `configuration.md`). **Verified:** Kuma's probe went 400 -> 302 ->
+200 on the login page, and the monitor turned up.
+
+### The log line was seen and explained away
+
+The agent doing the upgrade saw the `DisallowedHost` error and wrote it off as
+"my own curl with a bad Host header". The Host header named in the error,
+`paperless-webserver:8000`, was the monitor's, which the agent hadn't sent.
+**An error you attribute to yourself needs the evidence that it was you**: the
+timestamp, client, or header that matches your own request.
+
+### Why it generalizes
+
+The users and the monitors reach an app in different ways: users through the
+public vhost, monitors by container name on a shared network. An upgrade that
+tightens how requests are accepted (Host validation, CSRF origins, a
+proxy-header change) can break only the monitor's path, and a broken monitor
+fails silently. After an upgrade, the check is **"is its monitor green
+again?"**, not only "does it load in a browser". `check_monitors.py --list`
+shows that in one line per monitor.
