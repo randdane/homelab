@@ -167,7 +167,8 @@ FROM_LINE = re.compile(
 # offer is not reported, while a rebuilt digest of the pinned tag still is.
 # Remove an entry when its reason no longer holds.
 HOLD_MAJOR = {
-    # authentik CI tests Postgres 14 and 18 only (2026.8 and main, checked
+    # Shared by authentik and paperless. authentik CI tests Postgres 14 and 18
+    # only (2026.8 and main), paperless's own compose ships 18 (checked
     # 2026-11-29). Vikunja: "authentik: move Postgres 18 -> 19 once supported".
     "postgres:18-alpine",
 }
