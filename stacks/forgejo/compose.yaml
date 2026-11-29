@@ -35,7 +35,7 @@ services:
       retries: 10
 
   forgejo:
-    image: codeberg.org/forgejo/forgejo:16.0.3
+    image: codeberg.org/forgejo/forgejo:17.0.2
     container_name: forgejo
     restart: unless-stopped
     environment:
@@ -82,7 +82,7 @@ services:
       # email instead of asking for the local password on a link page.
       # Auto-registration tries to create the user, hits "email already
       # used", and ACCOUNT_LINKING=auto links to that account instead
-      # (routers/web/auth/auth.go, v16.0.3). DISABLE_REGISTRATION is not
+      # (routers/web/auth/auth.go, v17.0.2). DISABLE_REGISTRATION is not
       # consulted on this path, so a new address would get a new account;
       # only Authentik's forgejo-users group can get that far.
       - FORGEJO__oauth2_client__ENABLE_AUTO_REGISTRATION=true
