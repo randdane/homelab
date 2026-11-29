@@ -11,7 +11,7 @@ x-homelab:
 
 services:
   dozzle:
-    image: amir20/dozzle:v10.7.4
+    image: amir20/dozzle:v11.5.0
     container_name: dozzle
     restart: unless-stopped
     environment:
