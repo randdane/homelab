@@ -19,7 +19,7 @@ x-homelab:
 
 services:
   vikunja:
-    image: vikunja/vikunja:2.5.0
+    image: vikunja/vikunja:2.8.0
     container_name: life-queue-app
     restart: unless-stopped
     environment:
@@ -79,9 +79,9 @@ services:
       homepage.href: https://vikunja.${PUBLIC_DOMAIN:?set PUBLIC_DOMAIN in this stack's .env -- see .env.example}
       homepage.icon: vikunja
       docker-volume-backup.stop-during-backup: "true"
-    # No healthcheck: vikunja/vikunja:2.5.0 is distroless — no shell, no
+    # No healthcheck: vikunja/vikunja:2.8.0 is distroless — no shell, no
     # wget, no curl, so there is nothing to probe with. Verified:
-    #   docker run --rm --entrypoint sh vikunja/vikunja:2.5.0 -c 'echo ok'
+    #   docker run --rm --entrypoint sh vikunja/vikunja:2.8.0 -c 'echo ok'
     #   -> exec: "sh": executable file not found in $PATH
 
   n8n:
