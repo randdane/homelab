@@ -15,7 +15,7 @@ x-homelab:
 services:
   ntfy:
     # Pinned: auth.db has a schema, and an unplanned upgrade migrates it.
-    image: binwiederhier/ntfy:v2.28.0
+    image: binwiederhier/ntfy:v2.38.3
     container_name: ntfy
     restart: unless-stopped
     command: serve
