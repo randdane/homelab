@@ -8,7 +8,7 @@ chores, and what things cost.
 `127.0.0.1:8092` on `homelab` is the break-glass path over ssh.
 
 **Login is Authentik forward-auth** (`admin-uis` group). Grocy runs
-`ReverseProxyAuthMiddleware`: it trusts `X-Authentik-Username` and creates a
+`Auth\ReverseProxyAuthMiddleware` (moved into `Auth\` in 4.7.0): it trusts `X-Authentik-Username` and creates a
 Grocy user the first time it sees a name. There is no Grocy password.
 
 **The Android app uses an API key**, since it cannot complete a browser login.

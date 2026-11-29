@@ -11,7 +11,7 @@ x-homelab:
 
 services:
   grocy:
-    image: linuxserver/grocy:4.6.0
+    image: linuxserver/grocy:4.7.1
     container_name: grocy
     restart: unless-stopped
     environment:
@@ -23,7 +23,7 @@ services:
       # (the Android app) are checked before the header. Anything that can
       # reach port 80 with this header IS that user -- hence loopback only,
       # and Caddy strips it on the /api path. See README.
-      - GROCY_AUTH_CLASS=Grocy\Middleware\ReverseProxyAuthMiddleware
+      - GROCY_AUTH_CLASS=Grocy\Middleware\Auth\ReverseProxyAuthMiddleware
       - GROCY_REVERSE_PROXY_AUTH_HEADER=X-Authentik-Username
     # Loopback only: the vhost is the way in, this is break-glass over ssh.
     ports:
