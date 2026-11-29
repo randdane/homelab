@@ -1,7 +1,7 @@
 name: immich
 
 # Adapted from the upstream release compose:
-# https://github.com/immich-app/immich/releases/download/v3.2.4/docker-compose.yml
+# https://github.com/immich-app/immich/releases/download/v3.4.2/docker-compose.yml
 # The four services are versioned together: bump IMMICH_VERSION only together
 # with the database and Valkey images from that release's compose.
 
@@ -62,13 +62,17 @@ services:
     restart: unless-stopped
     environment:
       - TZ=${TZ:-America/Chicago}
+      # The re-exported, optimized models (v3.4 notes): same outputs, so no
+      # job re-runs; faster and lighter. Upstream's compose sets it from v3.4.2
+      # and it becomes the default in a later release.
+      - MACHINE_LEARNING_MODEL_REVISION=v2
     volumes:
       - model-cache:/cache
     healthcheck:
       disable: false
 
   redis:
-    image: docker.io/valkey/valkey:9@sha256:70739f85ad2ee01a726a965584a0f94895f01b0c60b3cc8b0aeef11eaa6888cf
+    image: docker.io/valkey/valkey:9@sha256:418652cfb58ef879d4978c33553735d7147016032d5aefaa14c828e611eb9dfd
     container_name: immich-redis
     restart: unless-stopped
     healthcheck:
