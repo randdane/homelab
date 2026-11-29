@@ -12,7 +12,7 @@ x-homelab:
 services:
   syncthing:
     # Pinned: v2 keeps its index in a database it migrates on upgrade.
-    image: syncthing/syncthing:2.1.6
+    image: syncthing/syncthing:2.1.7
     container_name: syncthing
     hostname: homelab
     restart: unless-stopped
