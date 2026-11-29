@@ -11,7 +11,7 @@ x-homelab:
 
 services:
   duplicati:
-    image: linuxserver/duplicati:2.3.0
+    image: linuxserver/duplicati:2.4.1
     container_name: duplicati
     restart: unless-stopped
     environment:
