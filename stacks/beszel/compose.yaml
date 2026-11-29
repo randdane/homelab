@@ -13,7 +13,7 @@ x-homelab:
 
 services:
   hub:
-    image: henrygd/beszel:0.21.0
+    image: henrygd/beszel:0.21.2
     container_name: beszel-hub
     restart: unless-stopped
     environment:
@@ -52,7 +52,7 @@ services:
       start_period: 10s
 
   agent:
-    image: henrygd/beszel-agent:0.21.0
+    image: henrygd/beszel-agent:0.21.2
     container_name: beszel-agent
     restart: unless-stopped
     # Host network so it reports the VM's own interfaces, not a bridge veth.
@@ -84,7 +84,7 @@ services:
   socket-proxy:
     # `:ro` on the docker socket restricts the FILE, not the Docker API.
     # This proxy is what restricts it. See docs/lessons-learned.md §27.
-    image: wollomatic/socket-proxy:1.13.1
+    image: wollomatic/socket-proxy:1.14.0
     container_name: beszel-socket-proxy
     restart: unless-stopped
     # Runs as nobody; the socket is root:docker 0660, so it needs the
