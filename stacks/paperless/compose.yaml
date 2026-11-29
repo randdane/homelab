@@ -70,6 +70,10 @@ services:
       # it, so a wrong value shows up as "CSRF verification failed" on login.
       # Laptop testing only: PAPERLESS_URL=http://localhost:8000
       - PAPERLESS_URL=${PAPERLESS_URL:-https://paperless.${PUBLIC_DOMAIN:?set PUBLIC_DOMAIN in .env}}
+      # Added to PAPERLESS_URL's host and localhost, not replacing them. Since
+      # 3.5 an unlisted Host is a 400, and Uptime Kuma calls this container by
+      # name: its monitor went red on the 3.0.5 -> 3.5.1 upgrade (2026-11-29).
+      - PAPERLESS_ALLOWED_HOSTS=paperless-webserver
       # SSO through Authentik (README). PAPERLESS_APPS blank in .env leaves
       # allauth's OIDC app uninstalled, so the provider JSON is ignored and the
       # laptop runs without a client. Password login stays as break-glass.
