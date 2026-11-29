@@ -17,6 +17,9 @@ services:
     environment:
       - TZ=${TZ:-America/Chicago}
       - SEARXNG_BASE_URL=https://search.${PUBLIC_DOMAIN:?set PUBLIC_DOMAIN in .env}/
+      # Wikipedia, Wikidata, OpenStreetMap and Ahmia refuse to load without a
+      # contact URL (they send it to the upstream API). The owner's homepage.
+      - SEARXNG_CONTACT_URL=https://${PUBLIC_DOMAIN}/
     # Loopback only: the vhost is the way in, this is break-glass over ssh.
     ports:
       - "127.0.0.1:${PORT:-8888}:8080"
