@@ -11,7 +11,7 @@ x-homelab:
 
 services:
   sablier:
-    image: sablierapp/sablier:1.18.0
+    image: sablierapp/sablier:1.22.0
     container_name: sablier
     restart: unless-stopped
     command:
@@ -46,7 +46,7 @@ services:
     # The one proxy that allows POST. wollomatic takes a regex per method, so
     # POST is limited to start/stop/wait on the managed containers; POST
     # /containers/create would be host root (a privileged container mounting /).
-    image: wollomatic/socket-proxy:1.13.1
+    image: wollomatic/socket-proxy:1.14.0
     container_name: sablier-socket-proxy
     restart: unless-stopped
     # Runs as nobody; the socket is root:docker 0660, so it needs the
