@@ -108,6 +108,14 @@ services:
       # reminder workflow dies with "access to env vars denied" and every
       # {{$env.*}} reference is inert.
       N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      # Pinned at 2.49.8's values (2026-11-29), whose startup log warns each
+      # default will change. The timeout matters most: 300 -> 60 s would cut
+      # off a slow reminder run. No community nodes are installed, so
+      # unverified packages take the future default now.
+      N8N_RUNNERS_TASK_TIMEOUT: "300"
+      N8N_COMPRESSION_NODE_MAX_DECOMPRESSED_SIZE_BYTES: "2147483648"
+      N8N_COMPRESSION_NODE_MAX_ZIP_ENTRIES: "5000"
+      N8N_UNVERIFIED_PACKAGES_ENABLED: "false"
       # Passed as environment rather than stored as n8n credentials, so every
       # secret lives in .env instead of encrypted inside the n8n volume under
       # a key that must never change.
