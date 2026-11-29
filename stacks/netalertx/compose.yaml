@@ -12,7 +12,7 @@ x-homelab:
 
 services:
   netalertx:
-    image: ghcr.io/netalertx/netalertx:26.10.0
+    image: ghcr.io/netalertx/netalertx:26.10.28
     container_name: netalertx
     restart: unless-stopped
     # Upstream's hardening, kept.
