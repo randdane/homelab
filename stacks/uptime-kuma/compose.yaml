@@ -17,7 +17,7 @@ x-homelab:
 
 services:
   uptime-kuma:
-    image: louislam/uptime-kuma:2.5.3
+    image: louislam/uptime-kuma:2.5.12
     container_name: uptime-kuma
     restart: unless-stopped
     environment:
