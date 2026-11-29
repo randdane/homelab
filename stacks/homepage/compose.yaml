@@ -22,7 +22,7 @@ x-homelab:
 
 services:
   homepage:
-    image: ghcr.io/gethomepage/homepage:v2.1.2
+    image: ghcr.io/gethomepage/homepage:v2.8.0
     container_name: homepage
     restart: unless-stopped
     ports:
@@ -93,7 +93,7 @@ services:
     # a container holding it can still create a privileged container that
     # bind-mounts /, which is host root. This proxy is what actually
     # restricts it. See docs/lessons-learned.md §27.
-    image: wollomatic/socket-proxy:1.13.1
+    image: wollomatic/socket-proxy:1.14.0
     container_name: homepage-socket-proxy
     restart: unless-stopped
     # Runs as nobody; the socket is root:docker 0660, so it needs the
