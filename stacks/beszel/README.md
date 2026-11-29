@@ -26,9 +26,11 @@ because a host-network container cannot resolve container names.
 
 ## `pve` agent
 
-`scripts/systemd/pve-beszel-agent.service`, installed by hand: the v0.21.0
-static binary (checksum-verified against the release's
-`beszel_0.21.0_checksums.txt`) at `/usr/local/bin/beszel-agent`, secrets in
+`scripts/systemd/pve-beszel-agent.service`, installed by hand as
+`/etc/systemd/system/beszel-agent.service`: the static binary at
+`/usr/local/bin/beszel-agent`, pinned to nothing, so bump it by hand with the
+hub (v0.21.2 since 2026-11-29, checksum-verified against the release's
+`beszel_<version>_checksums.txt`, then `systemctl restart beszel-agent`). Secrets in
 root-only `/etc/homelab/beszel-agent.env`. It runs as a systemd
 `DynamicUser`, so it has no root and no disk access. SMART on `pve` stays with `smartd`;
 `SMART_DEVICES=` (empty) in the env file turns the agent's SMART scan off,
