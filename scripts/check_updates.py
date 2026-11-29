@@ -163,6 +163,23 @@ FROM_LINE = re.compile(
     re.IGNORECASE)
 
 
+# Images whose next MAJOR is a planned migration, not a pull: Cup's major-tag
+# offer is not reported, while a rebuilt digest of the pinned tag still is.
+# Remove an entry when its reason no longer holds.
+HOLD_MAJOR = {
+    # authentik CI tests Postgres 14 and 18 only (2026.8 and main, checked
+    # 2026-11-29). Vikunja: "authentik: move Postgres 18 -> 19 once supported".
+    "postgres:18-alpine",
+}
+
+
+def held(reference, result):
+    """True when Cup's only update for `reference` is a held major version."""
+    info = result.get("info") or {}
+    return (reference in HOLD_MAJOR and info.get("type") == "version"
+            and info.get("version_update_type") == "major")
+
+
 def cup_images(url=CUP_URL, keep=(), drop=()):
     """Return Cup's report as {image reference: has_update}.
 
@@ -192,7 +209,8 @@ def cup_images(url=CUP_URL, keep=(), drop=()):
         # renamed registry lookup returns has_update false, which would read
         # as up to date. Carry it through as unknown instead.
         images[reference] = (
-            None if result.get("error") else bool(result.get("has_update"))
+            None if result.get("error")
+            else bool(result.get("has_update")) and not held(reference, result)
         )
     return images
 
@@ -513,6 +531,12 @@ def read_nodestore():
 
 
 def self_test():
+    major = {"has_update": True, "info": {
+        "type": "version", "version_update_type": "major"}}
+    assert held("postgres:18-alpine", major)
+    assert not held("postgres:17", major)
+    assert not held("postgres:18-alpine", {"has_update": True,
+                                           "info": {"type": "digest"}})
     # Tailscale clients: build suffix ignored, unknown is behind, and an
     # offline node unseen for over a week is stale rather than an alert.
     now = datetime(2026, 11, 3, tzinfo=timezone.utc)
