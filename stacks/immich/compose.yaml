@@ -16,7 +16,7 @@ x-homelab:
 
 services:
   immich-server:
-    image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-v3.2.4}
+    image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-v3.4.2}
     container_name: immich-server
     restart: unless-stopped
     environment:
@@ -57,7 +57,7 @@ services:
       disable: false
 
   immich-machine-learning:
-    image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-v3.2.4}
+    image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-v3.4.2}
     container_name: immich-machine-learning
     restart: unless-stopped
     environment:
