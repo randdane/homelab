@@ -14,7 +14,7 @@ services:
     # The legacy definition pointed at ghcr.io/louislam/cup, which does not
     # exist -- louislam writes Dockge and Uptime Kuma, not Cup. It could
     # never have pulled.
-    image: ghcr.io/sergi0g/cup:v3.5.1
+    image: ghcr.io/sergi0g/cup:v3.6.0
     container_name: cup
     restart: unless-stopped
     # `-s` is an argv flag because Cup ignores DOCKER_HOST entirely -- with
@@ -51,7 +51,7 @@ services:
     # a container holding it can still create a privileged container that
     # bind-mounts /, which is host root. This proxy is what actually
     # restricts it. See docs/lessons-learned.md §27.
-    image: wollomatic/socket-proxy:1.13.1
+    image: wollomatic/socket-proxy:1.14.0
     container_name: cup-socket-proxy
     restart: unless-stopped
     # Runs as nobody; the socket is root:docker 0660, so it needs the
