@@ -22,8 +22,15 @@ services:
       timeout: 5s
       retries: 3
 
+  # Postgres 18. The mount point is NOT /var/lib/postgresql/data any more:
+  # the 18+ images keep data in a major-version subdirectory
+  # (PGDATA=/var/lib/postgresql/18/docker) and declare the volume one level
+  # up. Data directories do not carry across majors: 17 -> 18 was a
+  # pg_dump -Fc and pg_restore into a freshly initialised volume (see
+  # stacks/authentik/README.md, "Postgres"). Paperless's own compose example
+  # ships postgres:18.
   db:
-    image: postgres:17-alpine
+    image: postgres:18-alpine
     container_name: paperless-postgres
     restart: unless-stopped
     environment:
@@ -32,7 +39,7 @@ services:
       - POSTGRES_USER=paperless
       - POSTGRES_PASSWORD=${PAPERLESS_DB_PASSWORD:?set PAPERLESS_DB_PASSWORD in .env}
     volumes:
-      - pg-data:/var/lib/postgresql/data
+      - pg-data:/var/lib/postgresql
     labels:
       docker-volume-backup.stop-during-backup: "true"
     healthcheck:
