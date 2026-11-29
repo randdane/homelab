@@ -24,7 +24,7 @@ x-homelab:
 
 services:
   crowdsec:
-    image: crowdsecurity/crowdsec:v1.7.8
+    image: crowdsecurity/crowdsec:v1.8.2
     container_name: crowdsec
     restart: unless-stopped
     environment:
@@ -101,7 +101,7 @@ services:
     # a container holding it can still create a privileged container that
     # bind-mounts /, which is host root. This proxy is what actually
     # restricts it. See docs/lessons-learned.md §27.
-    image: wollomatic/socket-proxy:1.13.1
+    image: wollomatic/socket-proxy:1.14.0
     container_name: crowdsec-socket-proxy
     restart: unless-stopped
     # Runs as nobody; the socket is root:docker 0660, so it needs the
