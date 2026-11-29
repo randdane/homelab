@@ -18,7 +18,7 @@ x-homelab:
 
 services:
   victoriametrics:
-    image: victoriametrics/victoria-metrics:v1.155.0
+    image: victoriametrics/victoria-metrics:v1.157.0
     container_name: monitoring-victoriametrics
     restart: unless-stopped
     command:
@@ -50,7 +50,7 @@ services:
       start_period: 30s
 
   grafana:
-    image: grafana/grafana:13.2.5
+    image: grafana/grafana:13.3.2
     container_name: monitoring-grafana
     restart: unless-stopped
     environment:
