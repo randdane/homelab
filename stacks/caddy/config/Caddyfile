@@ -589,9 +589,11 @@ jellyfin.{$DUCKDNS_HOST} {
 	# login, so no forward-auth; the companion app cannot do one anyway. HA
 	# refuses proxied requests unless configuration.yaml trusts this host:
 	# http: use_x_forwarded_for + trusted_proxies (see README).
+	# {$BRAVIA_IP} admits only the Fixed-IP living room Bravia on the IoT VLAN
+	# so Home Assistant Cast can reach /auth/token and /api/websocket.
 	@hass {
 		host hass.{$PUBLIC_DOMAIN}
-		remote_ip 100.64.0.0/10 fd7a:115c:a1e0::/48 {$LAN_CIDR} 127.0.0.1/8 ::1
+		remote_ip 100.64.0.0/10 fd7a:115c:a1e0::/48 {$LAN_CIDR} {$BRAVIA_IP} 127.0.0.1/8 ::1
 	}
 	handle @hass {
 		reverse_proxy {$HASS_HOST}:8123
