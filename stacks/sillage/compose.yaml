@@ -1,0 +1,52 @@
+name: sillage
+
+# Fragrance catalog, shelf and tastings for two people; a Django app.
+# Source and image: github.com/<owner>/sillage, ghcr.io/<owner>/sillage.
+# The design is that repo's docs/Sillage v1 spec.md.
+x-homelab:
+  lifecycle: developing
+  host: always-on
+  exposure: lan
+  data: precious
+  purpose: Fragrance shelf, wear log and blind tastings, used from the phone
+  prerequisites: PUBLIC_DOMAIN and DJANGO_SECRET_KEY in .env; a GHCR pull login while the image is private
+  description: One Gunicorn container; SQLite and uploaded photos live in one volume
+
+services:
+  sillage:
+    image: ${SILLAGE_IMAGE:?set SILLAGE_IMAGE in .env}:${SILLAGE_TAG:?set SILLAGE_TAG in .env (a CI commit sha)}
+    container_name: sillage
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+    stop_grace_period: 20s
+    environment:
+      - TZ=${TZ:-America/Chicago}
+      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY in .env -- see .env.example}
+      # The vhost, plus the container name so Uptime Kuma can probe over edge.
+      - DJANGO_ALLOWED_HOSTS=sillage.${PUBLIC_DOMAIN:?set PUBLIC_DOMAIN in .env},sillage,localhost,127.0.0.1
+    ports:
+      - "127.0.0.1:${PORT:-9927}:8000"
+    volumes:
+      - data:/data
+    labels:
+      homepage.group: Home
+      homepage.name: Sillage
+      homepage.description: Fragrance shelf, wear log and blind tastings
+      homepage.href: https://sillage.${PUBLIC_DOMAIN:?set PUBLIC_DOMAIN in .env}
+      homepage.icon: mdi-spray
+      # SQLite in WAL mode: a mid-write copy restores as corrupt.
+      docker-volume-backup.stop-during-backup: "true"
+    # No healthcheck block: the image ships one (GET /manifest.webmanifest).
+    networks:
+      - default
+      - edge
+
+networks:
+  edge:
+    external: true
+
+volumes:
+  data:

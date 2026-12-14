@@ -391,6 +391,16 @@ jellyfin.{$DUCKDNS_HOST} {
 		}
 	}
 
+	@sillage {
+		host sillage.{$PUBLIC_DOMAIN}
+		remote_ip 100.64.0.0/10 fd7a:115c:a1e0::/48 {$LAN_CIDR} 127.0.0.1/8 ::1
+	}
+	handle @sillage {
+		# Fragrance shelf and tastings. No Authentik in front: its own login, and
+		# an installed iOS PWA cannot follow a forward-auth redirect (README).
+		reverse_proxy sillage:8000
+	}
+
 	@homebox {
 		host homebox.{$PUBLIC_DOMAIN}
 		remote_ip 100.64.0.0/10 fd7a:115c:a1e0::/48 {$LAN_CIDR} 127.0.0.1/8 ::1

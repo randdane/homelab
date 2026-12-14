@@ -1,0 +1,46 @@
+# sillage
+
+A fragrance catalog, personal shelf, wear log and blind-tasting app for two
+people, used almost entirely from an iPhone as an installed PWA. Django on
+SQLite, one container. Source and image: `github.com/<owner>/sillage`,
+`ghcr.io/<owner>/sillage`; the design is that repo's `docs/Sillage v1 spec.md`.
+
+- URL: `https://sillage.<PUBLIC_DOMAIN>` (gated vhost, LAN and tailnet only)
+- Port: `127.0.0.1:9927` on the host, for checks and `manage.py`
+- Auth: Django's own login; accounts are made in `/admin/`. No Authentik (below)
+- Data: one volume, `sillage_data` (`db.sqlite3` and `media/`), in the nightly
+  volume backup with the container stopped
+
+## Setup
+
+1. `.env` from `.env.example`, `chmod 600 .env`. `SILLAGE_TAG` is a full commit
+   sha that CI pushed to GHCR.
+2. While the GHCR package is private, `homelab` needs a pull login once:
+   `docker login ghcr.io -u <owner>` with a classic token scoped `read:packages`.
+3. `docker compose up -d`. Migrations run at container start.
+4. Admin account: `docker compose exec sillage python manage.py createsuperuser`.
+   The other account is made in `/admin/`.
+
+Upgrading is a new `SILLAGE_TAG` and `docker compose up -d`.
+
+## Authentik: neither, on purpose
+
+Sillage has its own login and is installed to the iPhone home screen. An
+installed iOS PWA keeps its own cookie store and opens other hosts in an
+in-app browser, so a forward-auth redirect to Authentik is a known way to
+break the login loop. Not tested here; it was not worth testing for v1. Native OIDC is possible later
+(`mozilla-django-oidc`) but is outside the spec's v1. The gate is the
+`remote_ip` allowlist, as for every vhost here.
+
+## What will bite you
+
+- **`DJANGO_ALLOWED_HOSTS` is set in compose** from `PUBLIC_DOMAIN`. A request
+  under any other name gets a 400, which is also how a missing `PUBLIC_DOMAIN`
+  would show itself if compose did not refuse to render first.
+- **Photos are never served directly.** They live in the volume and go
+  through a view that checks access; there is no `/media/` route on Caddy.
+
+## Unverified
+
+- First deploy, the PWA install on both phones, and a test restore of
+  `sillage_data` (the spec requires one before real data goes in).

@@ -116,6 +116,8 @@ services:
       - mealie_data:/backup/mealie:ro
       # mealier (Mealie rewrite on trial): SQLite, images and assets.
       - mealier_data:/backup/mealier:ro
+      # sillage: SQLite (WAL) and uploaded photos; the container stops for it.
+      - sillage_data:/backup/sillage:ro
       # Homebox: SQLite plus every receipt and manual attached to an item.
       - homebox_data:/backup/homebox:ro
       # Supernote: the sync database, the notes, and the cloud's recycle bin.
@@ -200,6 +202,8 @@ volumes:
   mealie_data:
     external: true
   mealier_data:
+    external: true
+  sillage_data:
     external: true
   homebox_data:
     external: true
