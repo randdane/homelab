@@ -73,8 +73,8 @@ inside the backed-up volume and never served by Caddy. A production photo
 upload is unproven.
 
 Pre-release copies kept on the volume and beside `.env`:
-`db.pre-step3.sqlite3`, `.env.bak-step3`, `db.pre-step4.sqlite3`,
-`.env.bak-step4` (step 2's deleted 2026-12-14). Delete once the next step is verified.
+`db.pre-step4.sqlite3`, `.env.bak-step4` (steps 2 and 3's deleted
+2026-12-14). Delete once the next step is verified.
 
 ## Unverified
 
