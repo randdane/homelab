@@ -73,11 +73,11 @@ inside the backed-up volume and never served by Caddy. A production photo
 upload is unproven.
 
 2026-12-14, step 5 (sharing, tag `37fc14a`): healthy, `shelf.0004_sharing`
-applied; no shares exist yet (made in admin).
+applied. Shares randall↔carter, both directions, added 2026-12-14.
 
 Pre-release copies kept on the volume and beside `.env`:
-`db.pre-step4.sqlite3`, `.env.bak-step4`, `db.pre-step5.sqlite3`,
-`.env.bak-step5` (steps 2 and 3's deleted 2026-12-14). Delete once the next step is verified.
+`db.pre-step5.sqlite3`, `.env.bak-step5` (steps 2–4's deleted
+2026-12-14). Delete once the next step is verified.
 
 ## Unverified
 
