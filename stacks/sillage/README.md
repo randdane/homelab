@@ -88,8 +88,13 @@ light/dark button is on the login page and `sw.js` serves cache
 `sillage-shell-v2`. Checked on the owner's Pixel against a local build before
 the deploy, not against production.
 
+2026-12-14, blind-reveal privacy fix (tag `4a7da7a`): healthy, no migration.
+The shelf comparison on a blind reveal now shows only to viewers who may see
+that shelf (covered by tests; not exercised in production, where both shelves
+are shared both ways).
+
 Pre-release copies kept on the volume and beside `.env`:
-`db.pre-step7.sqlite3`, `.env.bak-step7`, `.env.bak-theme` (steps 2–6's
+`db.pre-step7.sqlite3`, `.env.bak-step7`, `.env.bak-theme`, `.env.bak-privacy` (steps 2–6's
 deleted 2026-12-14).
 Delete once the next step is verified.
 
