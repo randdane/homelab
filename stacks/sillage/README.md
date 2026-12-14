@@ -80,9 +80,12 @@ applied. Shares randall↔carter, both directions, added 2026-12-14.
 first step 6 image failed to build: the build's system checks opened the
 database before `/data` existed (fixed in the Dockerfile, `cacc377`).
 
+2026-12-14, step 7 (blind tests, tag `314fea8`): healthy, no migration;
+the blind-test form loads on the owner's Pixel.
+
 Pre-release copies kept on the volume and beside `.env`:
-`db.pre-step6.sqlite3`, `.env.bak-step6` (steps 2–5's deleted
-2026-12-14). Delete once the next step is verified.
+`db.pre-step6.sqlite3`, `.env.bak-step6`, `db.pre-step7.sqlite3`,
+`.env.bak-step7` (steps 2–5's deleted 2026-12-14). Delete once the next step is verified.
 
 ## Unverified
 
