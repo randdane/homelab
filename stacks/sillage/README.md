@@ -50,9 +50,24 @@ break the login loop. Not tested here; it was not worth testing for v1. Native O
   connection closed by `handle { abort }`.
 - `status.py` clean; the backup container mounts `sillage_data`.
 
+## Updating
+
+Set `SILLAGE_TAG` in `.env` to the CI commit sha, then `docker compose pull`
+and `up -d`; migrations run at boot. Before a release with a migration, copy
+the database with SQLite's online backup (`docker exec sillage python -c`
+using `sqlite3.backup` to `/data/db.pre-<name>.sqlite3`). Rollback: old tag in
+`.env`, copy the backup over `/data/db.sqlite3` with the container stopped,
+`up -d`.
+
+2026-12-14, step 2 (catalog, tag `ecc7667`): healthy within 60 s,
+`catalog.0001_initial` applied, Catalog page loads on the owner's Pixel.
+`/data/db.pre-step2.sqlite3` and `.env.bak-step2` are kept until step 3
+ships.
+
 ## Unverified
 
-- Reaching it from off-LAN over the tailnet, and the PWA install on both phones.
+- Reaching it from off-LAN over the tailnet, and the PWA install on the son's
+  phone (the owner's Pixel installed it 2026-12-14).
 - A test restore of `sillage_data` (the spec requires one before real data
   goes in).
 - LAN clients that resolve through Pi-hole: no Local DNS Record yet, so Pi-hole
