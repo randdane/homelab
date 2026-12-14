@@ -75,8 +75,13 @@ upload is unproven.
 2026-12-14, step 5 (sharing, tag `37fc14a`): healthy, `shelf.0004_sharing`
 applied. Shares randall↔carter, both directions, added 2026-12-14.
 
+2026-12-14, step 6 (tastings, tag `cacc377`): healthy, `tastings.0001` and
+`shelf.0005` applied; Tastings page loads logged in on the owner's Pixel. The
+first step 6 image failed to build: the build's system checks opened the
+database before `/data` existed (fixed in the Dockerfile, `cacc377`).
+
 Pre-release copies kept on the volume and beside `.env`:
-`db.pre-step5.sqlite3`, `.env.bak-step5` (steps 2–4's deleted
+`db.pre-step6.sqlite3`, `.env.bak-step6` (steps 2–5's deleted
 2026-12-14). Delete once the next step is verified.
 
 ## Unverified
