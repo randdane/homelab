@@ -40,7 +40,20 @@ break the login loop. Not tested here; it was not worth testing for v1. Native O
 - **Photos are never served directly.** They live in the volume and go
   through a view that checks access; there is no `/media/` route on Caddy.
 
+## Measured (2026-12-14, first deploy)
+
+- Healthy within seconds of start; migrations ran at boot. 53 containers after.
+- From a workstation on the LAN: `/` redirects to `/login/`, the certificate
+  verifies (the wildcard), the manifest is `application/manifest+json`, and a
+  login POST through Caddy gets past CSRF (a wrong password re-renders, 200).
+- `nosuch.<PUBLIC_DOMAIN>` resolved by hand to `homelab` still has its
+  connection closed by `handle { abort }`.
+- `status.py` clean; the backup container mounts `sillage_data`.
+
 ## Unverified
 
-- First deploy, the PWA install on both phones, and a test restore of
-  `sillage_data` (the spec requires one before real data goes in).
+- Reaching it from off-LAN over the tailnet, and the PWA install on both phones.
+- A test restore of `sillage_data` (the spec requires one before real data
+  goes in).
+- LAN clients that resolve through Pi-hole: no Local DNS Record yet, so Pi-hole
+  drops the public answer as rebinding.
