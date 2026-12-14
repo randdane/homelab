@@ -63,12 +63,11 @@ using `sqlite3.backup` to `/data/db.pre-<name>.sqlite3`). Rollback: old tag in
 `catalog.0001_initial` applied, Catalog page loads on the owner's Pixel.
 2026-12-14, step 3 (shelf, tag `332528d`): healthy, `shelf.0001`/`0002_seed`
 applied (5 statuses, 7 occasions); every page redirects to login; CSS is
-served under a hashed name. A logged-in page view after this deploy is
-unproven (the phone screen was off).
+served under a hashed name. My shelf loads logged in on the
+owner's Pixel.
 
 Pre-release copies kept on the volume and beside `.env`:
-`db.pre-step2.sqlite3`, `db.pre-step3.sqlite3`, `.env.bak-step2`,
-`.env.bak-step3`. Delete once the next step is verified.
+`db.pre-step3.sqlite3`, `.env.bak-step3` (step 2's deleted 2026-12-14). Delete once the next step is verified.
 
 ## Unverified
 
