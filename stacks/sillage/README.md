@@ -66,8 +66,15 @@ applied (5 statuses, 7 occasions); every page redirects to login; CSS is
 served under a hashed name. My shelf loads logged in on the
 owner's Pixel.
 
+2026-12-14, step 4 (logging, tag `604c315`): healthy, `shelf.0003_logging`
+applied; the Log picker loads logged in on the owner's Pixel. Photos go to
+`/data/media` (created on first upload; `/data` is writable by the app user),
+inside the backed-up volume and never served by Caddy. A production photo
+upload is unproven.
+
 Pre-release copies kept on the volume and beside `.env`:
-`db.pre-step3.sqlite3`, `.env.bak-step3` (step 2's deleted 2026-12-14). Delete once the next step is verified.
+`db.pre-step3.sqlite3`, `.env.bak-step3`, `db.pre-step4.sqlite3`,
+`.env.bak-step4` (step 2's deleted 2026-12-14). Delete once the next step is verified.
 
 ## Unverified
 
