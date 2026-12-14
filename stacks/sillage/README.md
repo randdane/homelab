@@ -84,14 +84,34 @@ database before `/data` existed (fixed in the Dockerfile, `cacc377`).
 the blind-test form loads on the owner's Pixel.
 
 Pre-release copies kept on the volume and beside `.env`:
-`db.pre-step6.sqlite3`, `.env.bak-step6`, `db.pre-step7.sqlite3`,
-`.env.bak-step7` (steps 2–5's deleted 2026-12-14). Delete once the next step is verified.
+`db.pre-step7.sqlite3`, `.env.bak-step7` (steps 2–6's deleted 2026-12-14).
+Delete once the next step is verified.
+
+## Test restore (2026-12-14, step 8)
+
+From archive `homelab-2026-12-14T11-44-15.tar.gz`, a manual
+`scripts/run_backups.sh` run (3 min; 22 containers stopped and restarted;
+both offsite jobs completed). Restored into a scratch volume, never into
+`sillage_data`; the volume and the throwaway container were removed after.
+
+- The archive holds `backup/sillage/db.sqlite3` (and `db.pre-step7.sqlite3`);
+  no `-wal`/`-shm` sidecars. No `media/` yet: no photo has been uploaded.
+- `PRAGMA integrity_check`: `ok`.
+- Row counts match production read just before the run: 2 users, 5 statuses,
+  7 occasions, 2 shares, every other table 0. Little data, so this proves the
+  path, not volume.
+- The same image (`314fea8`) on the restored volume, `--network none`, dummy
+  secret: `migrate --check` has nothing to apply, `manage.py check` is clean,
+  and Gunicorn serves the manifest (200) and `/` → `/login/` (200).
+
+Unproven: that the B2 copy holds this archive (off-site jobs ran, but nothing
+was restored from B2), and a photo round trip.
 
 ## Unverified
 
 - Reaching it from off-LAN over the tailnet, and the PWA install on the son's
   phone (the owner's Pixel installed it 2026-12-14).
-- A test restore of `sillage_data` (the spec requires one before real data
-  goes in).
+- A restore from the B2 off-site copy, and a photo surviving a restore (the
+  local test restore passed 2026-12-14, see above).
 - LAN clients that resolve through Pi-hole: no Local DNS Record yet, so Pi-hole
   drops the public answer as rebinding.
