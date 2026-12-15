@@ -8,6 +8,10 @@ unmaintained.
 **URL:** `https://search.<PUBLIC_DOMAIN>` (gated vhost: LAN and tailnet).
 `127.0.0.1:8888` on `homelab` is the break-glass path over ssh.
 
+**Status:** `lifecycle: production` since 2026-12-15: started on demand 15
+times in 16 days, no CAPTCHA or rate-limit errors in its logs. No Kuma monitor
+(`NO_MONITOR` in `scripts/check_monitors.py`).
+
 **No Authentik, deliberately** (`adding-a-stack.md` §0 "neither"): no login
 to replace and nothing stored. Forward-auth would also break it as the
 browser's default search engine. The `remote_ip` gate is the control.
