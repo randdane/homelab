@@ -113,6 +113,13 @@ def test_probe_runs_inside_the_kuma_container():
     assert cmd[:3] == ["docker", "exec", "uptime-kuma"]
 
 
+def test_probe_honours_the_monitors_ignore_tls():
+    """Kuma skips cert checks when a monitor has Ignore TLS set; the probe must
+    too, or a self-signed target (Pi-hole) is reported unreachable while green."""
+    assert "-k" in probe_command({**GREEN, "ignore_tls": 1})
+    assert "-k" not in probe_command({**GREEN, "ignore_tls": 0})
+
+
 def test_non_http_monitors_are_not_probed():
     """port/ping/dns monitors have no URL to curl. Returning a command would
     fetch the string 'None'; returning None reports them unprobeable."""

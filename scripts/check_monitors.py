@@ -73,7 +73,7 @@ REQUIRED_MONITORS = {"Vhosts from phone"}
 TIME_FMT = "%Y-%m-%d %H:%M:%S.%f"
 
 QUERY = """
-select m.id, m.name, m.type, m.url, m.active, m.maxretries,
+select m.id, m.name, m.type, m.url, m.active, m.maxretries, m.ignore_tls,
   (select status from heartbeat where monitor_id=m.id order by id desc limit 1) as status,
   (select time from heartbeat where monitor_id=m.id and important=1 order by id desc limit 1) as since,
   (select msg from heartbeat where monitor_id=m.id order by id desc limit 1) as msg,
@@ -160,9 +160,12 @@ def probe_command(monitor):
     """
     if monitor.get("type") != "http" or not monitor.get("url"):
         return None
+    # Follow the monitor's own "Ignore TLS" setting, or a self-signed target
+    # Kuma shows green is reported unreachable here.
+    insecure = ["-k"] if monitor.get("ignore_tls") else []
     return [
         "docker", "exec", CONTAINER,
-        "curl", "-sS", "-o", "/dev/null", "-m", "10",
+        "curl", "-sS", *insecure, "-o", "/dev/null", "-m", "10",
         "-w", "%{http_code}", monitor["url"],
     ]
 
