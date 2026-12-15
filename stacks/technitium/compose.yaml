@@ -34,7 +34,7 @@ services:
       homepage.group: Infrastructure
       homepage.name: Technitium DNS
       homepage.description: Pi-hole replacement on trial
-      homepage.href: https://dns.${PUBLIC_DOMAIN:?set PUBLIC_DOMAIN in this stack's .env -- see .env.example}
+      homepage.href: https://technitium.${PUBLIC_DOMAIN:?set PUBLIC_DOMAIN in this stack's .env -- see .env.example}
       homepage.icon: technitium.png
       # Config and query-log SQLite live in the volume.
       docker-volume-backup.stop-during-backup: "true"

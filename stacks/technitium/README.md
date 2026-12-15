@@ -6,7 +6,7 @@ policy and a web UI.
 Server as a Pi-hole replacement"). The October research below found parity;
 since 2026-12-15 it runs on `homelab` beside Pi-hole to prove itself before
 the Pi is retired. `lifecycle: developing` until then.
-**URL:** `https://dns.${PUBLIC_DOMAIN}` (Authentik forward-auth, then
+**URL:** `https://technitium.${PUBLIC_DOMAIN}` (Authentik forward-auth, then
 Technitium's own `admin` login, password from `.env`).
 DNS on `${HOMELAB_HOST}:53`: `dig @<homelab LAN address> example.com`.
 

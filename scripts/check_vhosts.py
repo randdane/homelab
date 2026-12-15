@@ -200,7 +200,7 @@ NOT_PHONE_PROBED = {
     "agents.kennel.internal":
         "kennel's credential proxy only: needs its client certificate and "
         "kennel's address, so the phone cannot reach it by design",
-    "dns.{$PUBLIC_DOMAIN}":
+    "technitium.{$PUBLIC_DOMAIN}":
         "Technitium on trial beside Pi-hole; add a Tasker probe block if it "
         "replaces Pi-hole",
     "sillage.{$PUBLIC_DOMAIN}":
