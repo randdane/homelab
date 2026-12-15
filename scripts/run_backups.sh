@@ -129,7 +129,9 @@ JOBS="$(grep -E '^DUPLICATI_JOBS=' "$DUPLICATI_ENV" | cut -d= -f2- | tr -d '"' |
 # Duplicati sits stopped between runs (stacks/sablier stops it when idle, and
 # nothing else needs it), so start it for this run and stop it again on any
 # exit. Left alone if it was already running -- someone is in its web UI, and
-# Sablier will stop it when that session ends.
+# Sablier will stop it when that session ends. Accepted risk (2026-12-15): if
+# that is mid-run, the task poll reads no answer and the run fails loudly;
+# the next night resumes. Keeping the session alive is not worth the code.
 DUPLICATI_CONTAINER=duplicati
 if [ "$(docker inspect -f '{{.State.Running}}' "$DUPLICATI_CONTAINER" 2>/dev/null)" = "false" ]; then
     log "starting $DUPLICATI_CONTAINER for this run"
