@@ -375,11 +375,15 @@ dns:
 
   # List of DNS servers to expose to clients.
   nameservers:
-    global:
-      - 1.1.1.1
-      - 1.0.0.1
-      - 2606:4700:4700::1111
-      - 2606:4700:4700::1001
+    # Set from HEADSCALE_DNS_NAMESERVERS_GLOBAL in the repo-root .env
+    # (space-separated; viper splits it), because the home resolvers are site
+    # addresses. They are reached through the subnet route, so tailnet clients
+    # get ad blocking off-LAN too: Technitium first, Pi-hole second, and no
+    # public resolver, which would be a fallback that skips the blocking.
+    # homelab being down already takes this headscale down, so Technitium
+    # adds no new dependency. Was Cloudflare until 2026-12-15. Unset, clients
+    # get no global resolver and fall back to their own DNS.
+    global: []
 
       # NextDNS (see https://tailscale.com/docs/integrations/nextdns).
       # "abc123" is example NextDNS ID, replace with yours.
