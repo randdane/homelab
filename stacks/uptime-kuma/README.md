@@ -70,7 +70,7 @@ ssh homelab 'docker exec uptime-kuma sqlite3 /app/data/kuma.db ".backup /tmp/kb.
   && docker exec uptime-kuma rm -f /tmp/kb.db'
 ssh homelab 'docker stop uptime-kuma'
 ssh homelab 'docker run --rm -v uptime-kuma_data:/app/data --entrypoint sqlite3 \
-  louislam/uptime-kuma:2.5.3 /app/data/kuma.db "
+  "$(docker inspect -f {{.Config.Image}} uptime-kuma)" /app/data/kuma.db "
 PRAGMA foreign_keys=ON;
 DELETE FROM monitor_notification WHERE monitor_id IN (<ids>);
 DELETE FROM heartbeat WHERE monitor_id IN (<ids>);
@@ -436,13 +436,14 @@ database is liable to be overwritten with no error.
 
 Both public monitors above were added this way on 2026-08-31:
 
+    IMG=$(docker inspect -f '{{.Config.Image}}' uptime-kuma)   # the running version; a pinned tag goes stale
     docker stop uptime-kuma
     # back up first -- there is no undo
     docker run --rm -v uptime-kuma_data:/app/data -v "$PWD":/bk \
-      --entrypoint sh louislam/uptime-kuma:2.5.3 \
+      --entrypoint sh "$IMG" \
       -c 'cp /app/data/kuma.db /bk/kuma.db.bak'
     docker run --rm -i -v uptime-kuma_data:/app/data -v /tmp/m.sql:/sql.sql:ro \
-      --entrypoint sqlite3 louislam/uptime-kuma:2.5.3 /app/data/kuma.db '.read /sql.sql'
+      --entrypoint sqlite3 "$IMG" /app/data/kuma.db '.read /sql.sql'
     docker start uptime-kuma
 
 **Clone an existing monitor rather than writing an INSERT.** The `monitor`
