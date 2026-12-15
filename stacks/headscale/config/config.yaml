@@ -377,12 +377,11 @@ dns:
   nameservers:
     # Set from HEADSCALE_DNS_NAMESERVERS_GLOBAL in the repo-root .env
     # (space-separated; viper splits it), because the home resolvers are site
-    # addresses. They are reached through the subnet route, so tailnet clients
-    # get ad blocking off-LAN too: Technitium first, Pi-hole second, and no
-    # public resolver, which would be a fallback that skips the blocking.
-    # homelab being down already takes this headscale down, so Technitium
-    # adds no new dependency. Was Cloudflare until 2026-12-15. Unset, clients
-    # get no global resolver and fall back to their own DNS.
+    # addresses: Technitium, then Pi-hole, reached through the subnet route.
+    # With override_local_dns false these reach clients only as
+    # FallbackResolvers, used by a node with no DNS of its own -- so they do
+    # NOT give tailnet clients ad blocking off-LAN. Was Cloudflare until
+    # 2026-12-15, also fallback-only. Unset, there is no fallback at all.
     global: []
 
       # NextDNS (see https://tailscale.com/docs/integrations/nextdns).
