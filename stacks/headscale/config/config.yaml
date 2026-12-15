@@ -371,7 +371,10 @@ dns:
   # With `false` each node keeps its own working resolvers and MagicDNS is a
   # split route for `base_domain` only, so one client's broken responder costs
   # it tailnet names instead of the whole internet.
-  override_local_dns: false
+  # true since 2026-12-15: with false, the global nameservers below reach
+  # clients only as FallbackResolvers (used when a device has no DNS of its
+  # own), so nothing actually resolved through them.
+  override_local_dns: true
 
   # List of DNS servers to expose to clients.
   nameservers:
@@ -381,7 +384,7 @@ dns:
     # get ad blocking off-LAN too: Technitium first, Pi-hole second, and no
     # public resolver, which would be a fallback that skips the blocking.
     # homelab being down already takes this headscale down, so Technitium
-    # adds no new dependency. Was Cloudflare until 2026-12-15. Unset, clients
+    # adds no new dependency. Was Cloudflare until 2026-12-15, as a fallback only. Unset, clients
     # get no global resolver and fall back to their own DNS.
     global: []
 
