@@ -87,4 +87,7 @@ Pi-hole parity holds: every Pi-hole feature in use has a tested equivalent.
   `0.0.0.0` on both. 257 MiB RAM with the lists loaded.
 - Uptime Kuma: "Technitium" (web UI over `edge`) and "Technitium blocking"
   (DNS monitor, `doubleclick.net` must answer `0.0.0.0`), both on ntfy.
-- Trial step 1 only: nothing points at it yet.
+- Trial step 2 since 2026-12-15: the router's Default network hands out
+  Pi-hole first and Technitium second, with no public fallback. IoT and
+  guest still list a public resolver third: they reach Pi-hole on its iot
+  leg, and Technitium is LAN-only (`101.fw`).
