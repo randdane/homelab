@@ -437,6 +437,7 @@ database is liable to be overwritten with no error.
 Both public monitors above were added this way on 2026-08-31:
 
     IMG=$(docker inspect -f '{{.Config.Image}}' uptime-kuma)   # the running version; a pinned tag goes stale
+    trap 'docker start uptime-kuma' EXIT   # a failed step must not leave Kuma down (it did, 2026-12-15)
     docker stop uptime-kuma
     # back up first -- there is no undo
     docker run --rm -v uptime-kuma_data:/app/data -v "$PWD":/bk \
@@ -444,7 +445,6 @@ Both public monitors above were added this way on 2026-08-31:
       -c 'cp /app/data/kuma.db /bk/kuma.db.bak'
     docker run --rm -i -v uptime-kuma_data:/app/data -v /tmp/m.sql:/sql.sql:ro \
       --entrypoint sqlite3 "$IMG" /app/data/kuma.db '.read /sql.sql'
-    docker start uptime-kuma
 
 **Clone an existing monitor rather than writing an INSERT.** The `monitor`
 table has over a hundred columns, most of them protocol-specific defaults that
