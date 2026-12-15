@@ -160,6 +160,8 @@ services:
       - uptime-kuma_data:/backup/uptime-kuma:ro
       # Bookmarks and their archived page snapshots.
       - karakeep_data:/backup/karakeep:ro
+      # Technitium DNS: zones, block-list settings, allow/deny lists.
+      - technitium_data:/backup/technitium:ro
       # Synced folders plus the keys behind this peer's device ID.
       - syncthing_data:/backup/syncthing:ro
       # Job definitions and the block database incrementals depend on.
@@ -250,6 +252,8 @@ volumes:
   uptime-kuma_data:
     external: true
   karakeep_data:
+    external: true
+  technitium_data:
     external: true
   syncthing_data:
     external: true

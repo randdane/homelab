@@ -272,6 +272,19 @@ jellyfin.{$DUCKDNS_HOST} {
 	# they sit on the `admin` network rather than `edge` so no public-facing
 	# container can bypass it. Dozzle streams every container's logs, which
 	# can carry secrets -- it is the reason this exists.
+	# Technitium DNS (stacks/technitium), on trial to replace Pi-hole. It has
+	# its own admin login too; forward-auth stands in front of it like kuma.
+	@dns {
+		host dns.{$PUBLIC_DOMAIN}
+		remote_ip 100.64.0.0/10 fd7a:115c:a1e0::/48 {$LAN_CIDR} 127.0.0.1/8 ::1
+	}
+	handle @dns {
+		route {
+			import authentik_forward_auth
+			reverse_proxy technitium:5380
+		}
+	}
+
 	@dozzle {
 		host dozzle.{$PUBLIC_DOMAIN}
 		remote_ip 100.64.0.0/10 fd7a:115c:a1e0::/48 {$LAN_CIDR} 127.0.0.1/8 ::1

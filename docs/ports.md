@@ -11,6 +11,8 @@ Dynamic ports (a container port with no host port) are omitted:
 they reserve nothing.
 
 ```
+HOMELAB_HOST:53:53/udp technitium
+HOMELAB_HOST:53:53 technitium
 80:80 caddy
 443:443 caddy
 443:443/udp caddy
@@ -28,9 +30,6 @@ HOMELAB_HOST:3389:3389 authentik-ldap
 3478:3478/udp headscale
 HOMELAB_HOST:4242:4242/udp crowdsec
 5055:5055 arr-jellyseerr
-127.0.0.1:5300:53/udp technitium
-127.0.0.1:5300:53 technitium
-127.0.0.1:5380:5380 technitium
 127.0.0.1:5679:5678 life-queue-n8n
 6767:6767 arr-bazarr
 6881:6881 arr-gluetun

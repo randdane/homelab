@@ -2,25 +2,38 @@
 
 **What:** Recursive/authoritative DNS server with blocklists, per-client
 policy and a web UI.
-**Why I care:** Candidate replacement for Pi-hole (Vikunja #87, "Research
-Technitium DNS Server as a Pi-hole replacement"). `lifecycle: developing`
-until that research reaches a decision.
-**URL:** http://localhost:5380 (admin user `admin`, password from `.env`).
-DNS on `127.0.0.1:5300`: `dig @127.0.0.1 -p 5300 example.com`.
+**Why I care:** Replacing Pi-hole (Vikunja #87, "Research Technitium DNS
+Server as a Pi-hole replacement"). The October research below found parity;
+since 2026-12-15 it runs on `homelab` beside Pi-hole to prove itself before
+the Pi is retired. `lifecycle: developing` until then.
+**URL:** `https://dns.${PUBLIC_DOMAIN}` (Authentik forward-auth, then
+Technitium's own `admin` login, password from `.env`).
+DNS on `${HOMELAB_HOST}:53`: `dig @<homelab LAN address> example.com`.
 
-## Notes
+## The trial
 
-- Laptop only, loopback only. Nothing on the LAN resolves through it, so it
-  cannot break anything while being evaluated.
-- Port 53 is deliberately not published: `systemd-resolved` holds
-  `127.0.0.53:53`, and a real deployment needs its own decision about where
-  DNS lives (`homelab` vs a CT on `pve` vs its own hardware, as Pi-hole is).
-- `DNS_SERVER_ADMIN_PASSWORD` only applies on first start; after that the
-  password lives in the volume.
-- Image pinned: it migrates its config in `/etc/dns` on upgrade.
-- Questions to answer are in #87: blocklists and per-client policy, serving
-  `iot` and `agents` (VLAN 5's DNS is pinned to Pi-hole's address in `200.fw` and
-  on `dream`), local records without rebind trouble, migration and rollback.
+1. **Nothing points at it at first.** Test it with `dig` and from one
+   workstation.
+2. **Then it replaces `8.8.8.8`** as the second DHCP DNS server on `dream`'s
+   Default network. That removes the unfiltered fallback and puts real
+   clients on it, with Pi-hole still first.
+3. **Then it goes first**, Pi-hole second, then the Pi is retired. The
+   `agents` VLAN (pinned to Pi-hole's address in `200.fw` and on `dream`)
+   and the `iot` VLAN (which reaches Pi-hole on its own leg, not through
+   `dream`) each need their own step.
+
+## What will bite you
+
+- **Port 53 binds to `HOMELAB_HOST` only.** `systemd-resolved` holds
+  `127.0.0.53` and `127.0.0.54` on :53; a wildcard bind would collide.
+- **`101.fw` must allow udp/tcp 53 from the LAN**, or every query times out
+  at `pve`'s firewall. Prove it on VM 199 first (`deploy-checklist`).
+- **It fails open.** With too little memory the block lists never load and it
+  keeps resolving with nothing blocked (Findings, below). The container
+  health check only resolves a name; a Kuma DNS monitor that expects a
+  blocked name to answer `0.0.0.0` or NXDOMAIN is what notices.
+- **Image pinned:** it migrates its config in `/etc/dns` on upgrade.
+- **`DNS_SERVER_ADMIN_PASSWORD` only applies on first start.**
 
 ## Findings (2026-10-06, 15.6.0, laptop instance)
 
