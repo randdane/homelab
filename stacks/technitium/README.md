@@ -77,3 +77,14 @@ Pi-hole parity holds: every Pi-hole feature in use has a tested equivalent.
   real deployment needs a probe that expects a blocked name to return
   NXDOMAIN. The `pihole` Pi 3 has 1 GB, so the budget is tight but workable
   if Technitium runs alone on it.
+
+## Deployed on `homelab` (2026-12-15, 15.6.2)
+
+- Built-in blocking (Settings → Blocking), not the Advanced Blocking app:
+  the same 13 list URLs as Pi-hole, `AnyAddress` (answers `0.0.0.0`),
+  updated every 24 h. 1,113,670 blocked domains against Pi-hole's 1,113,671;
+  `doubleclick.net`, `ad.doubleclick.net` and `googleadservices.com` answer
+  `0.0.0.0` on both. 257 MiB RAM with the lists loaded.
+- Uptime Kuma: "Technitium" (web UI over `edge`) and "Technitium blocking"
+  (DNS monitor, `doubleclick.net` must answer `0.0.0.0`), both on ntfy.
+- Trial step 1 only: nothing points at it yet.
