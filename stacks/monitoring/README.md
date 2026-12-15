@@ -4,12 +4,12 @@
 alerting, no Alertmanager) and Blackbox Exporter (HTTP probes).
 **Why I care:** metric history and alerts to try beside Uptime Kuma and Beszel,
 which stay as they are. Plan: `homelab-private/docs/superpowers/plans/2026-11-05-monitoring.md`.
-**URL:** none yet. Break-glass over `ssh -L` to `127.0.0.1:3007` (Grafana) and
-`127.0.0.1:8428` (vmui, `/targets`) on `homelab`. The vhost and Authentik OIDC
-are plan step 3. Grafana has no Homepage tile until then (the link check
-requires a Caddy matcher for a vhost href).
+**URL:** `https://grafana.<PUBLIC_DOMAIN>` (see "Vhost and SSO"). Break-glass
+over `ssh -L` to `127.0.0.1:3007` (Grafana) and `127.0.0.1:8428` (vmui,
+`/targets`) on `homelab`.
 
-**Status:** `lifecycle: developing`, step 1 (repo only). Not yet deployed.
+**Status:** deployed, `lifecycle: developing` on purpose. See "Review,
+2026-12-15".
 
 ## Everything is files
 
@@ -18,9 +18,10 @@ provisioned from `config/`. Both volumes are `homelab.backup: exclude`: they
 hold only history and regenerable state. A dashboard edited in the UI is lost
 unless exported back into `config/grafana/dashboards/` (`allowUiUpdates: false`).
 
-Phase 1 only: one Blackbox target (`http://ntfy:80/v1/health`), two rules:
-`probe_success == 0` and `up{job="blackbox"} == 0`. No cAdvisor (host-root via
-the Docker socket), no `pve` jobs (plan step 5; placeholder in `scrape.yml`).
+One Blackbox target (`http://ntfy:80/v1/health`) with two rules,
+`probe_success == 0` and `up{job="blackbox"} == 0`, plus the `pve` exporter
+jobs and rules (plan step 5, below). No cAdvisor (host-root via the Docker
+socket).
 
 ## Secrets (`.env`, see `.env.example`)
 
@@ -183,6 +184,21 @@ same pattern on a metric that showed data.
 second path, not a replacement. Beszel still covers CPU temperature and
 `tank` usage.
 
+## Review, 2026-12-15 (plan step 6)
+
+| Measure | Value |
+|---|---|
+| RAM (`docker stats`) | Grafana 368 MiB, VictoriaMetrics 196 MiB, Blackbox 22 MiB |
+| CPU | about 1.4% combined |
+| VictoriaMetrics `/storage` | 53 MB at 30-day retention |
+| Grafana last login | 2026-11-09 (none in 5 weeks) |
+
+No false or missed alerts were seen. **Decision:** stays `developing` and keeps
+running for the `pve` disk alerts. Not promoted, because nobody opens the
+dashboards. There is no plan for Blackbox and Grafana to replace Uptime Kuma:
+the owner intends to have an agent maintain the lab, and that, not
+dashboards, will decide what monitoring has to offer.
+
 ## Unverified
 
 - **ntfy message formatting (now proved).** The contact point uses ntfy's built-in
@@ -192,7 +208,6 @@ second path, not a replacement. Beszel still covers CPU temperature and
   `probe_success` series alerts rather than reading as healthy. With more
   than one target, another target's data can mask one going missing: add a
   per-target absence check then. Not exercised by a real failure yet.
-- Resource use and 30-day disk use: measure after a week (step 6).
 - The `docker network` count gate: a deploy-time check (plan step 2).
 
 ## Notes
