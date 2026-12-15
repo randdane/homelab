@@ -226,6 +226,9 @@ NO_MONITOR = {
     "searxng": "started on demand by Sablier: a monitor would keep it awake "
                "around the clock. It holds no data, and an outage shows on "
                "the next search",
+    "mealier": "started on demand by Sablier: a monitor would keep it awake. "
+               "Its data is in the nightly archive (check_backups.py), and an "
+               "outage shows on the next visit",
     "syncthing": "on `admin`, which Kuma cannot reach; status.py pages on its "
                  "image healthcheck, and each client's app shows whether "
                  "this peer is connected",

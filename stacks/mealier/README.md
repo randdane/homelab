@@ -66,8 +66,12 @@ the stock `profile` mapping. Email is trusted from Authentik even though it send
   database. Fixed in the image (it now ships `/data` owned by 65532); the first
   volume was chowned by hand once.
 
+## Production, 2026-12-15
+
+The nightly archive `homelab-2026-12-15T03-10-48.tar.gz` holds
+`/backup/mealier/mealier.db` and `images/`. No Kuma monitor (`NO_MONITOR` in
+`scripts/check_monitors.py`).
+
 ## Unverified
 
 - The vhost from the phone (not phone-probed during the trial).
-- The first nightly archive containing `mealier_data`. The backup container
-  mounts it since 2026-11-07 (`check_backups.py` clean on `homelab`).
