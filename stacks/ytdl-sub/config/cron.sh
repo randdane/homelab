@@ -13,9 +13,11 @@ ytdl_ping() {  # $1: "" for success, "/fail" for failure
 }
 
 # If the virtiofs share is not mounted, /mnt/youtube is an empty directory on
-# the VM's own disk, and a night of downloads would fill it.
-if [ "$(stat -f -c %T /tv_shows)" != "virtiofs" ]; then
-  echo "ERROR: /tv_shows is $(stat -f -c %T /tv_shows), not virtiofs; is /mnt/youtube mounted on the host? Skipping."
+# the VM's own disk, and a night of downloads would fill it. Read the type from
+# /proc/mounts: `stat -f` reports virtiofs as "fuse", which skipped every run
+# from 2026-11-10 to 2026-12-15.
+if ! grep -q '^[^ ]* /tv_shows virtiofs ' /proc/mounts; then
+  echo "ERROR: /tv_shows is not a virtiofs mount; is /mnt/youtube mounted on the host? Skipping."
   ytdl_ping /fail
 elif ytdl-sub --config /ytdl/config.yaml sub /ytdl-site/subscriptions.yaml; then
   ytdl_ping ""
