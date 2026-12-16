@@ -190,6 +190,11 @@ services:
       VIKUNJA_TOKEN: ${VIKUNJA_TOKEN:-}
       # Overrides the env file's value, which is the host's loopback.
       NTFY_URL: http://ntfy:80
+      # Pinned: the env file also carries ntfy's own PORT (2586), which the
+      # service reads as its listen port. Vikunja's webhooks target 8080, and
+      # the healthcheck reads the same PORT, so it stays green while every
+      # webhook is refused (2026-12-16, the first 7 minutes after cutover).
+      PORT: "8080"
       TZ: ${TZ:-America/Chicago}
     # default for vikunja:3456; edge for ntfy:80. No published port.
     networks:
