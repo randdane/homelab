@@ -1,7 +1,8 @@
 # life-queue
 
-**What:** Vikunja for tasks plus an n8n flow that turns Vikunja reminders into
-phone notifications through ntfy.
+**What:** Vikunja for tasks plus `reminders`, a small service that turns
+Vikunja reminders into phone notifications through ntfy. It replaced an n8n
+workflow on 2026-12-16 ("Why n8n went", below).
 **Why I care:** One queue for everything — errands, health, money, homelab,
 projects. The measure of success is that the weekly review keeps happening,
 not the task count.
@@ -124,70 +125,80 @@ Read it with Python's `sqlite3` through `uv run` — neither the n8n image nor
 
 ## Reminders
 
-Two paths into the same n8n workflow, and both are needed:
+`reminders` (`life-queue-reminders`, a separate repo on the laptop; a static
+binary in a `FROM scratch` image, about 2 MiB of RAM) has two paths in, and
+both are needed:
 
-1. **Vikunja webhook** — fires once when a reminder comes due. Vikunja sends
-   it exactly once and **never retries**, so a reminder that fires while n8n
-   is restarting is gone.
-2. **A 30-minute overdue poll** — the safety net for exactly that. Not
-   hardening; without it, missed reminders are silent. The interval counts
-   from n8n's start, not the clock: on 2.49.8 the poll ran 19:30:47, then
-   restarted at 19:45:51 and next ran 20:16:03 (2026-11-29). After a restart,
-   the first poll comes up to 30 minutes later, so wait that long before
-   calling it broken.
+1. **Vikunja webhook** at `http://reminders:8080/webhook/vikunja-reminder`.
+   Vikunja sends each event exactly once and **never retries**.
+2. **A 30-minute poll**, also run at every start. It announces each overdue
+   task once, and re-sends any reminder that came due since the last good
+   poll with no webhook seen. That is how a reminder missed during a restart,
+   or during the nightly backup stop, still arrives.
+
+What has been announced, and messages ntfy has not yet accepted, live in
+`state.json` on the `reminders-data` volume. **Keep that volume:** on a blank
+one the first poll records every overdue task without announcing it. A
+message ntfy refuses is retried for 24 hours. `/healthz` (the container
+healthcheck) fails when no poll has succeeded for 65 minutes or a message has
+waited an hour. The service README has the rules and their reasons.
+
+Expect one `poll failed` line in its log each night while the backup has
+Vikunja stopped; the next poll catches up.
 
 Webhooks are registered **per project**, so a new project has no reminders
 until they are registered for it. Re-run `scripts/import.py webhooks` in the
 life-queue repo after adding one.
 
-## Side-by-side with n8n
+## Why n8n went (2026-12-16)
 
-`reminders` is the Rust replacement (`life-queue-reminders`, a separate repo on
-the laptop). For a week it runs beside n8n and posts to `life-queue-shadow`,
-which nothing subscribes to. n8n still sends the phone's notifications.
+n8n ran one five-node workflow and used about 350 MiB to do it; the
+replacement uses about 2 MiB. The rewrite also fixed what the workflow could
+not do: it read only the first 50 overdue tasks (and then forgot the rest,
+so they repeated), dropped a message ntfy refused, and lost a reminder whose
+webhook arrived while it was down.
 
-**Start:**
+**How it was proved.** From 2026-10-30 the service ran beside n8n, posting to
+a topic nothing subscribed to, while `reminders_compare.py` paired the two
+outputs by task within 35 minutes. The rule for switching: real reminders
+paired, including at least one from the overdue poll, with no message n8n
+sent that the service did not. On 2026-12-16 every n8n message in its
+retained history paired, with identical text, including two overdue-poll
+notices. The service's earlier sends showed as unpaired only because n8n
+prunes its execution history after 14 days by default
+(`EXECUTIONS_DATA_MAX_AGE` 336 h). Counts and dates are in the site repo's
+`memory-trim-plan.md`.
+
+**Cutover, as done:** the service was recreated on the live topic with its
+state volume, and n8n stopped twelve seconds later, so the worst case was a
+duplicate, never a gap. One slip: `env_file: ../ntfy/.env` also passed ntfy's
+own `PORT` (2586), so for six minutes the service listened there and refused
+Vikunja's webhooks on 8080, while its healthcheck, reading the same variable,
+stayed green. A test reminder caught it; `PORT` is now pinned in compose, and
+the restart's poll re-sent the one reminder missed. **An `env_file` passes
+every variable in it, not just the ones you meant.**
+
+**Until the cleanup (about 2026-12-23):** n8n's container is removed (a
+stopped one made `status.py` report the stack degraded) but its volume is
+kept, and the service sits behind the `n8n` compose profile, so a plain
+`up -d` and the boot-time reconcile leave it off. Rollback, in this order so there is no gap:
 
 ```bash
-# Laptop, after pushing this directory. Builds, loads the image, creates the
-# ntfy user and token, fills .env, pulls, starts `reminders` only.
-stacks/life-queue/reminders-deploy.sh <path-to-life-queue-reminders-repo>
-
-# homelab: re-create the backup container so it mounts the new volume, then check.
-cd /opt/homelab/stacks/backup && docker compose up -d --force-recreate
-cd /opt/homelab && ~/.local/bin/uv run scripts/check_backups.py
-
-# Laptop, life-queue repo, through a tunnel to Vikunja. Dry-run first. n8n's webhook stays.
-ssh -fN -L 3456:127.0.0.1:3456 homelab
-VIKUNJA_TOKEN=... ./scripts/import.py webhooks --dry-run \
-  --target http://reminders:8080/webhook/vikunja-reminder
+docker compose --profile n8n up -d n8n
+# then revert the cutover commit, pull, and:
+docker compose up -d reminders
 ```
 
-The first poll records what is already overdue and sends nothing.
+n8n's dedupe list is then out of date, so it may announce each task that went
+overdue meanwhile once more.
 
-**Compare, any time during the week:**
-
-```bash
-ssh homelab 'cd /opt/homelab/stacks/life-queue && ~/.local/bin/uv run reminders_compare.py'
-```
-
-It pairs messages by task, within 35 minutes, and prints everything unpaired.
-Expected differences: n8n repeating a task the poll already announced, n8n's
-failed sends, and reminders the new service recovered. Anything else is a bug.
-Do not recreate the container during the week: its log is the record.
-`docker compose stop` and the nightly backup stop are fine.
-
-**Stop:** `reminders_webhooks.py --remove` (lists without the flag), then
-revert the commit, pull, and `docker compose up -d --remove-orphans` here.
-Remove the same volume from the backup stack, and the `reminders-shadow` user
-from ntfy.
-
-**Cutting over, after a clean week:** point `reminders` at `env_file:
-../ntfy/.env`, drop `NTFY_TOPIC` and `REMINDERS_NTFY_TOKEN`, remove n8n and its webhooks,
-change the default `--target` in `import.py`, and add an Uptime Kuma monitor.
-
-**Not covered yet:** no Kuma monitor during the week; `status.py` sees the stack,
-not this one service.
+**Cleanup:** remove the n8n service and volume and the backup entry for it,
+delete n8n's Vikunja webhooks (`reminders_webhooks.py --remove` deletes only
+the service's own), change the default `--target` in `import.py`, remove the
+`reminders-shadow` ntfy user and `REMINDERS_NTFY_TOKEN`, add a Kuma or
+`status.py` check, update `verify-restore.sh`, then delete `reminders_compare.py` and
+this repo's n8n sections. A copy of the shadow log, the final comparison and n8n's database
+is in `~/life-queue-n8n-retired-2026-12-16` on the host.
 
 ## Gotchas
 
@@ -227,9 +238,11 @@ not this one service.
 
 ## Restore
 
-Both volumes or neither — Vikunja without n8n is a task list that never
-notifies you. `scripts/verify-restore.sh` in the life-queue repo restores a
-backup into throwaway containers and asserts task count and workflow count.
+Both volumes or neither — Vikunja without `reminders-data` is a task list
+whose first poll silently marks every overdue task as already announced.
+`scripts/verify-restore.sh` in the life-queue repo restores a backup into
+throwaway containers and asserts task count and n8n's workflow count; it
+needs the n8n half swapped for `reminders-data` at the cleanup.
 
 ## The hostname
 

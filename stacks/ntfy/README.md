@@ -55,7 +55,8 @@ The access table is the audit. It must match this, exactly:
 | `phone` | read | write |
 
 Plus `reminders-shadow`, write-only on `life-queue-shadow`, while the reminders
-service runs beside n8n (`stacks/life-queue/README.md`). Remove it at cutover.
+service ran beside n8n. Unused since the 2026-12-16 cutover; remove it at the
+cleanup (`stacks/life-queue/README.md`, "Why n8n went").
 
 ```bash
 docker exec ntfy ntfy access
