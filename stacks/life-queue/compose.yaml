@@ -84,7 +84,12 @@ services:
     #   docker run --rm --entrypoint sh vikunja/vikunja:2.8.0 -c 'echo ok'
     #   -> exec: "sh": executable file not found in $PATH
 
+  # RETIRED 2026-12-16: `reminders` below replaced it (README, "Reminders").
+  # Kept one week as the rollback, behind a profile so a plain `up -d` (and
+  # the boot-time reconcile) never starts it again: two senders would send
+  # every reminder twice. Rollback: `docker compose --profile n8n up -d n8n`.
   n8n:
+    profiles: [n8n]
     image: n8nio/n8n:2.49.8
     container_name: life-queue-n8n
     restart: unless-stopped
@@ -166,9 +171,8 @@ services:
       # is marked healthy the moment a probe passes, however early that is.
       start_period: 180s
 
-  # The Rust replacement for n8n, in shadow: it posts to its own topic, which
-  # nothing subscribes to, so the phone does not get everything twice. README,
-  # "Side-by-side with n8n".
+  # Sends Vikunja reminders to the phone through ntfy. Replaced n8n on
+  # 2026-12-16 after running in shadow beside it; README, "Reminders".
   reminders:
     # Built on the laptop and copied over by reminders-deploy.sh; there is no
     # registry, so never pull.
@@ -176,13 +180,16 @@ services:
     pull_policy: never
     container_name: life-queue-reminders
     restart: unless-stopped
+    # NTFY_TOPIC and NTFY_TOKEN: the publisher credentials shared with
+    # scripts/notify.py. Required: a reminder service with no topic is silent.
+    env_file:
+      - ../ntfy/.env
     environment:
       VIKUNJA_INTERNAL_URL: http://vikunja:3456
       VIKUNJA_PUBLIC_URL: ${VIKUNJA_PUBLIC_URL:?set VIKUNJA_PUBLIC_URL in .env}
       VIKUNJA_TOKEN: ${VIKUNJA_TOKEN:-}
+      # Overrides the env file's value, which is the host's loopback.
       NTFY_URL: http://ntfy:80
-      NTFY_TOPIC: life-queue-shadow
-      NTFY_TOKEN: ${REMINDERS_NTFY_TOKEN:?set REMINDERS_NTFY_TOKEN in .env}
       TZ: ${TZ:-America/Chicago}
     # default for vikunja:3456; edge for ntfy:80. No published port.
     networks:

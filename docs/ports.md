@@ -30,7 +30,6 @@ HOMELAB_HOST:3389:3389 authentik-ldap
 3478:3478/udp headscale
 HOMELAB_HOST:4242:4242/udp crowdsec
 5055:5055 arr-jellyseerr
-127.0.0.1:5679:5678 life-queue-n8n
 6767:6767 arr-bazarr
 6881:6881 arr-gluetun
 6881:6881/udp arr-gluetun
