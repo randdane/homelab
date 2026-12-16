@@ -254,3 +254,29 @@ def test_monitor_load_failure_does_not_hide_other_sources(monkeypatch):
     assert "last backup" in summary
     assert "0 failed units" in summary
     assert "monitors up" not in summary
+
+
+# collect() would otherwise call healthchecks.io from the test run. The real
+# function is kept for the one test that exercises it offline.
+REAL_HC_SECTION = digest.hc_section
+
+
+@pytest.fixture(autouse=True)
+def _no_healthchecks_network(monkeypatch):
+    monkeypatch.setattr(digest, "hc_section", lambda: ([], None))
+
+
+def test_failing_healthchecks_are_problems_new_and_paused_are_not():
+    checks = [{"name": "a", "status": "up"}, {"name": "b", "status": "down"},
+              {"name": "c", "status": "grace"}, {"name": "d", "status": "new"},
+              {"name": "e", "status": "paused"}]
+    problems, up = digest.classify_checks(checks)
+    assert problems == ["healthchecks: b is down", "healthchecks: c is late"]
+    assert up == 1
+
+
+def test_unreadable_healthchecks_is_a_problem(monkeypatch, tmp_path):
+    monkeypatch.setattr(digest, "HC_KEY_FILE", tmp_path / "missing")
+    problems, up = REAL_HC_SECTION()
+    assert problems == ["healthchecks: could not read checks (FileNotFoundError)"]
+    assert up is None

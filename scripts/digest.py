@@ -20,8 +20,12 @@ Problems found are content, not failure.
 """
 
 import argparse
+import json
+import os
 import subprocess
 import sys
+import urllib.request
+from pathlib import Path
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
@@ -152,6 +156,37 @@ def unit_section():
     return [f"{u}: failed" for u in units], len(units)
 
 
+HC_API = "https://healthchecks.io/api/v3/checks/"
+# A read-only key: it can list checks, not ping or change them.
+HC_KEY_FILE = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") \
+    / "_r_/healthchecks-ro/token"
+# "new" has never pinged and "paused" was paused on purpose; neither is a failure.
+HC_BAD = {"down": "down", "grace": "late"}
+
+
+def classify_checks(checks):
+    """(problems, up_count) from the API's check list."""
+    problems = [f"healthchecks: {c['name']} is {HC_BAD[c['status']]}"
+                for c in checks if c.get("status") in HC_BAD]
+    return problems, sum(1 for c in checks if c.get("status") == "up")
+
+
+def hc_section():
+    """(problems, up_count or None). healthchecks.io alerts by its own route,
+    which once went unseen for five weeks (ytdl-sub, 2026-11-10 to 12-15), so
+    the digest repeats any failing check here."""
+    try:
+        key = HC_KEY_FILE.read_text().strip()
+        req = urllib.request.Request(HC_API, headers={"X-Api-Key": key})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            checks = json.load(r)["checks"]
+    except Exception as exc:  # noqa: BLE001 -- missing key, network, bad JSON
+        return [f"healthchecks: could not read checks ({type(exc).__name__})"], None
+    if not checks:
+        return ["healthchecks: no checks listed"], None
+    return classify_checks(checks)
+
+
 def collect(now):
     """(problems, summary). Every section runs whatever the others did."""
     problems, summary = [], []
@@ -170,6 +205,11 @@ def collect(now):
     problems += unit_problems
     if failed is not None:
         summary.append(f"{failed} failed units")
+
+    hc_problems, hc_up = hc_section()
+    problems += hc_problems
+    if hc_up is not None:
+        summary.append(f"{hc_up} healthchecks up")
 
     return problems, " · ".join(summary)
 
