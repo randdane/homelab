@@ -280,3 +280,24 @@ def test_unreadable_healthchecks_is_a_problem(monkeypatch, tmp_path):
     problems, up = REAL_HC_SECTION()
     assert problems == ["healthchecks: could not read checks (FileNotFoundError)"]
     assert up is None
+
+
+# collect() would otherwise docker exec into Syncthing from the test run.
+@pytest.fixture(autouse=True)
+def _no_syncthing(monkeypatch):
+    monkeypatch.setattr(digest, "syncthing_section", lambda now: ([], None))
+
+
+def test_syncthing_stale_and_never_seen_are_problems_self_and_paused_are_not():
+    devices = [{"deviceID": "SELF", "name": "homelab"},
+               {"deviceID": "A", "name": "fresh"},
+               {"deviceID": "B", "name": "stale"},
+               {"deviceID": "C", "name": "never"},
+               {"deviceID": "D", "name": "paused", "paused": True}]
+    stats = {"A": {"lastSeen": "2026-09-09T20:00:00-05:00"},
+             "B": {"lastSeen": "2026-09-01T08:00:00-05:00"},
+             "D": {"lastSeen": "2026-01-01T00:00:00Z"}}
+    problems, ok = digest.classify_syncthing("SELF", devices, stats, NOW)
+    assert problems[0].startswith("syncthing: stale not seen for ")
+    assert problems[1].startswith("syncthing: never not seen for ")
+    assert len(problems) == 2 and ok == 1

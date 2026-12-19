@@ -187,6 +187,48 @@ def hc_section():
     return classify_checks(checks)
 
 
+# ponytail: one threshold for every device; per-device limits if one nags.
+SYNCTHING_MAX_DAYS = 3
+# Run inside the container so the API key never leaves it. Prints the
+# instance's own ID, its device list, then per-device stats, one JSON per line.
+SYNCTHING_CMD = ["docker", "exec", "syncthing", "sh", "-c",
+                 'K=$(sed -n "s:.*<apikey>\\(.*\\)</apikey>.*:\\1:p" '
+                 '/var/syncthing/config/config.xml); '
+                 'for p in system/status config/devices stats/device; do '
+                 'wget -qO- --header "X-API-Key: $K" "http://127.0.0.1:8384/rest/$p"; '
+                 'echo; done']
+
+
+def classify_syncthing(my_id, devices, stats, now):
+    """(problems, ok_count). A paired device unseen for SYNCTHING_MAX_DAYS is a
+    problem: the Supernote went three weeks unsynced unnoticed (2026-11-29 to
+    12-19). Never-seen counts as unseen; this instance and paused devices don't."""
+    problems, ok = [], 0
+    for d in devices:
+        if d["deviceID"] == my_id or d.get("paused"):
+            continue
+        seen = datetime.fromisoformat(stats.get(d["deviceID"], {}).get(
+            "lastSeen", "1970-01-01T00:00:00Z"))
+        days = (now - seen).days
+        if days >= SYNCTHING_MAX_DAYS:
+            name = d.get("name") or d["deviceID"][:7]
+            problems.append(f"syncthing: {name} not seen for {days} days")
+        else:
+            ok += 1
+    return problems, ok
+
+
+def syncthing_section(now):
+    """(problems, ok_count or None when Syncthing could not be read)."""
+    try:
+        out = subprocess.run(SYNCTHING_CMD, capture_output=True, text=True,
+                             timeout=30, check=True).stdout
+        mine, devices, stats = [json.loads(line) for line in out.split("\n") if line.strip()]
+    except Exception as exc:  # noqa: BLE001 -- docker missing, container down, bad JSON
+        return [f"syncthing: could not read devices ({type(exc).__name__})"], None
+    return classify_syncthing(mine["myID"], devices, stats, now)
+
+
 def collect(now):
     """(problems, summary). Every section runs whatever the others did."""
     problems, summary = [], []
@@ -210,6 +252,11 @@ def collect(now):
     problems += hc_problems
     if hc_up is not None:
         summary.append(f"{hc_up} healthchecks up")
+
+    st_problems, st_ok = syncthing_section(now)
+    problems += st_problems
+    if st_ok is not None:
+        summary.append(f"{st_ok} syncthing devices seen")
 
     return problems, " · ".join(summary)
 
