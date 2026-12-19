@@ -36,6 +36,10 @@ a third party, and no NAT punching is needed.
   pages on the image healthcheck once it is `production`.
 - Android's background limits: the phone app syncs only while it is allowed
   to run. Exempt it from battery optimisation.
+- **A device can stop syncing without anything failing.** The Supernote went
+  unseen from 2026-11-29 to 2026-12-19 while the server stayed healthy. The
+  morning digest (`scripts/digest.py`) now lists any paired, unpaused device
+  not seen for 3 days (`SYNCTHING_MAX_DAYS`).
 
 ## Android clients (Syncthing-Fork)
 
