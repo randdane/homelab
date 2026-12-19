@@ -11,6 +11,10 @@ The tailnet address on :2586 still answers but works only while the tailnet does
 which is the wrong dependency for an alert path (see below).
 Deliberately no vhost: the alert path must not depend on Caddy, DNS or
 certificates.
+Reviewed 2026-12-19 (HL-58) and kept bare. One known exception to "use this
+URL from everywhere": the phone's Tasker forward task posts to the tailnet
+address, because on the LAN the VM firewall admits 2586 from `hass` only.
+That works while Tailscale is on, which it always is on the phone.
 
 ## First-run setup, which is not automated
 
