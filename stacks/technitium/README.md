@@ -88,6 +88,14 @@ Pi-hole parity holds: every Pi-hole feature in use has a tested equivalent.
 - Uptime Kuma: "Technitium" (web UI over `edge`) and "Technitium blocking"
   (DNS monitor, `doubleclick.net` must answer `0.0.0.0`), both on ntfy.
 - Trial step 2 since 2026-12-15: the router's Default network hands out
-  Pi-hole first and Technitium second, with no public fallback. IoT and
+  Pi-hole first and Technitium second. Its fourth slot still held
+  `1.1.1.1` when read back through the UniFi API on 2026-12-19, so clients
+  can resolve around both filters. IoT and
   guest still list a public resolver third: they reach Pi-hole on its iot
   leg, and Technitium is LAN-only (`101.fw`).
+- Query Logs (Sqlite) 9.1.3 since 2026-12-19, installed from Apps → App
+  Store, then config changed to `maxLogDays` 30, `maxLogRecords` 2000000
+  and `enableVacuum` true. The default of 10,000 records fills in hours.
+  The database is `querylogs.db` in the `data` volume, so it is backed up.
+  Clients on the tailnet are logged by their tailnet address, not their LAN
+  address.
