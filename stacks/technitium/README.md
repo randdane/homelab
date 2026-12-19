@@ -91,9 +91,11 @@ Pi-hole parity holds: every Pi-hole feature in use has a tested equivalent.
   Pi-hole first and Technitium second. Its fourth slot held `1.1.1.1`, a
   way around both filters, until it was cleared on 2026-12-19 (read back
   through the UniFi API; the phone and the laptop renewed and listed only the
-  two). IoT and
-  guest still list a public resolver third: they reach Pi-hole on its iot
-  leg, and Technitium is LAN-only (`101.fw`).
+  two). IoT
+  hands out Pi-hole's iot leg then Technitium, with no public resolver, since
+  2026-12-19: `101.fw` admits port 53 from iot, and a fresh lease on an iot VM
+  listed only the two. Guest keeps a public resolver on purpose, so visitors
+  are never left without DNS, and reaches only Pi-hole's iot leg.
 - Query Logs (Sqlite) 9.1.3 since 2026-12-19, installed from Apps → App
   Store, then config changed to `maxLogDays` 30, `maxLogRecords` 2000000
   and `enableVacuum` true. The default of 10,000 records fills in hours.
