@@ -190,7 +190,7 @@ def hc_section():
 # ponytail: one threshold for every device; per-device limits if one nags.
 SYNCTHING_MAX_DAYS = 3
 # Run inside the container so the API key never leaves it. Prints the
-# instance's own ID, its device list, then per-device stats, one JSON per line.
+# instance's own ID, its device list, then per-device stats: three JSON values.
 SYNCTHING_CMD = ["docker", "exec", "syncthing", "sh", "-c",
                  'K=$(sed -n "s:.*<apikey>\\(.*\\)</apikey>.*:\\1:p" '
                  '/var/syncthing/config/config.xml); '
@@ -223,7 +223,11 @@ def syncthing_section(now):
     try:
         out = subprocess.run(SYNCTHING_CMD, capture_output=True, text=True,
                              timeout=30, check=True).stdout
-        mine, devices, stats = [json.loads(line) for line in out.split("\n") if line.strip()]
+        dec, docs, i = json.JSONDecoder(), [], 0
+        while out[i:].strip():
+            doc, i = dec.raw_decode(out, len(out) - len(out[i:].lstrip()))
+            docs.append(doc)
+        mine, devices, stats = docs
     except Exception as exc:  # noqa: BLE001 -- docker missing, container down, bad JSON
         return [f"syncthing: could not read devices ({type(exc).__name__})"], None
     return classify_syncthing(mine["myID"], devices, stats, now)

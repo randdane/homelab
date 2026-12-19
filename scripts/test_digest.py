@@ -146,6 +146,7 @@ def test_title_survives_a_body_long_enough_to_truncate():
 
 # -- collection ---------------------------------------------------------------
 
+import subprocess
 import pytest
 
 import check_monitors
@@ -283,6 +284,9 @@ def test_unreadable_healthchecks_is_a_problem(monkeypatch, tmp_path):
 
 
 # collect() would otherwise docker exec into Syncthing from the test run.
+REAL_SYNCTHING_SECTION = digest.syncthing_section
+
+
 @pytest.fixture(autouse=True)
 def _no_syncthing(monkeypatch):
     monkeypatch.setattr(digest, "syncthing_section", lambda now: ([], None))
@@ -301,3 +305,10 @@ def test_syncthing_stale_and_never_seen_are_problems_self_and_paused_are_not():
     assert problems[0].startswith("syncthing: stale not seen for ")
     assert problems[1].startswith("syncthing: never not seen for ")
     assert len(problems) == 2 and ok == 1
+
+
+def test_syncthing_section_reads_pretty_printed_json(monkeypatch):
+    out = '{\n "myID": "SELF"\n}\n[\n {"deviceID": "A", "name": "a"}\n]\n{\n "A": {"lastSeen": "2026-09-10T07:00:00-05:00"}\n}\n\n'
+    monkeypatch.setattr(digest.subprocess, "run",
+                        lambda *a, **k: subprocess.CompletedProcess(a, 0, out, ""))
+    assert REAL_SYNCTHING_SECTION(NOW) == ([], 1)
