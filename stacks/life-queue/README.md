@@ -192,12 +192,17 @@ docker compose up -d reminders
 n8n's dedupe list is then out of date, so it may announce each task that went
 overdue meanwhile once more.
 
-**Cleanup:** remove the n8n service and volume and the backup entry for it,
-delete n8n's Vikunja webhooks (`reminders_webhooks.py --remove` deletes only
-the service's own), change the default `--target` in `import.py`, remove the
-`reminders-shadow` ntfy user and `REMINDERS_NTFY_TOKEN`, add a Kuma or
-`status.py` check, update `verify-restore.sh`, then delete `reminders_compare.py` and
-this repo's n8n sections. A copy of the shadow log, the final comparison and n8n's database
+**Cleanup, done 2026-12-19:** the `reminders-shadow` ntfy user and
+`REMINDERS_NTFY_TOKEN` are gone, and `import.py` defaults to the service. No
+new check was needed: `status.py` already reports the stack degraded when
+`reminders` is down or its healthcheck fails.
+
+**Cleanup, after the rollback window:** remove the n8n service, then the
+backup entry for its volume, then the volume itself (in that order, or the
+backup run breaks on a missing volume); delete n8n's Vikunja webhooks
+(`reminders_webhooks.py --remove` deletes only the service's own); update
+`verify-restore.sh`; then delete `reminders_compare.py` and this repo's n8n
+sections. A copy of the shadow log, the final comparison and n8n's database
 is in `~/life-queue-n8n-retired-2026-12-16` on the host.
 
 ## Gotchas
