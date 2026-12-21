@@ -56,9 +56,13 @@
         daemon_reload: true
 
     # nut-driver@ups is made from ups.conf by the enumerator; resync before
-    # the restart, or a changed section restarts the old instance.
+    # the restart, or a changed section restarts the old instance. The udev
+    # trigger hands a UPS plugged in before NUT's rule existed to group nut;
+    # without it the first install fails "insufficient permissions".
     - name: Restart NUT
-      ansible.builtin.shell: upsdrvsvcctl resync && systemctl restart nut-driver.target nut-server nut-monitor
+      ansible.builtin.shell: >-
+        udevadm trigger --subsystem-match=usb --action=change && udevadm settle &&
+        upsdrvsvcctl resync && systemctl restart nut-driver.target nut-server nut-monitor
   tasks:
     # --- SMART (docs/smart.md) ---
     - name: ntfy credentials exist (made by hand, see header)

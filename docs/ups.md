@@ -16,7 +16,8 @@ to the phone, and shuts the host down cleanly if a cut lasts. Installed by
 | mains back | the UPS turns its outlets on (after at least `ondelay`, 120 s); the BIOS powers `pve` on; guests start by `onboot` order |
 
 - **A timer, not low battery.** At this load the battery lasts far longer
-  than 10 min, so the shutdown happens with plenty in hand. The UPS's own
+  than 10 min (a GX1500U at 4% load reported `battery.runtime` 7025 s,
+  about 117 min, when new), so the shutdown happens with plenty in hand. The UPS's own
   low-battery signal is still a backstop: `LOWBATT` shuts down at once.
 - **The UPS must cut its outlets.** A host that halts while the UPS stays on
   stays off when mains returns, because the BIOS only powers on after a
@@ -36,6 +37,15 @@ If the router is not on the UPS, the network is down for the whole cut:
 `ONBATT` and the shutdown are logged on `pve` (`journalctl -t homelab-ups`)
 and may never reach the phone. The `ONLINE` push gets through once power
 returns.
+
+## First install: the USB device needs udev to run again
+
+A UPS plugged in before NUT was installed keeps `root:root` on its USB
+node, because NUT's udev rule (`62-nut-usbups.rules`) did not exist when it
+was enumerated. The driver then fails with `Could not open any HID devices:
+insufficient permissions on everything`. The playbook's restart handler runs
+`udevadm trigger --subsystem-match=usb --action=change` first, which hands
+the node to group `nut`.
 
 ## Checking it
 
