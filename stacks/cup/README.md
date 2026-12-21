@@ -29,9 +29,12 @@ private, ghcr answers 401 and Cup exits before it serves anything. Cup only
 does this at startup, so a private image deployed after the last restart
 breaks nothing until the next one. Found 2026-12-21, when a power cut gave
 Cup its first restart since a private image was deployed a week before. It
-crash-looped. The fix is to list private images under `images.exclude` in
-`cup.json`. That file is site data, mounted from
-`$SITE_DIR/stacks/cup/site/` (template in `site.example/`).
+crash-looped. **`images.exclude` does not help:** in v3.6.0 it is applied
+after the token request, which names every local image regardless
+(`get_token` in `src/registry.rs`, upstream). The ways out are ghcr
+credentials in `registries`, making the image public, or ignoring ghcr.io
+entirely. `cup.json` is site data, mounted from `$SITE_DIR/stacks/cup/site/`
+(template in `site.example/`).
 
 **Cup reports; nothing acts on its own.** With a git-managed repo the update
 path is: Cup reports, you bump a pinned tag, commit, `docker compose up -d`.
