@@ -23,6 +23,16 @@ Cup calls `/services` once at startup and is refused on purpose: it is a Swarm
 endpoint and this is not a Swarm. Cup takes the 403 and carries on, so one such
 line in the proxy log is expected; anything else there is not.
 
+**A private image stops Cup from starting.** Cup asks ghcr.io for one
+anonymous token covering every ghcr image on the host. If one of them is
+private, ghcr answers 401 and Cup exits before it serves anything. Cup only
+does this at startup, so a private image deployed after the last restart
+breaks nothing until the next one. Found 2026-12-21, when a power cut gave
+Cup its first restart since a private image was deployed a week before. It
+crash-looped. The fix is to list private images under `images.exclude` in
+`cup.json`. That file is site data, mounted from
+`$SITE_DIR/stacks/cup/site/` (template in `site.example/`).
+
 **Cup reports; nothing acts on its own.** With a git-managed repo the update
 path is: Cup reports, you bump a pinned tag, commit, `docker compose up -d`.
 

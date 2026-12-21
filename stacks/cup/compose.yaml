@@ -21,7 +21,18 @@ services:
     # the variable set and no socket present it fails outright with
     # "Socket not found: /var/run/docker.sock". Options precede the
     # subcommand: `cup [OPTIONS] [COMMAND]`.
-    command: ["-s", "tcp://socket-proxy:2375", "serve"]
+    command: ["-s", "tcp://socket-proxy:2375", "-c", "/config/cup.json", "serve"]
+    volumes:
+      # cup.json excludes private images: ghcr answers Cup's one batched
+      # anonymous token request with 401 when it names one, and Cup exits at
+      # startup (README). Site data, as a directory from the SITE_DIR checkout
+      # (see ytdl-sub); a missing checkout stops the container.
+      - type: bind
+        source: ${SITE_DIR:?set SITE_DIR in .env -- the site-data checkout}/stacks/cup/site
+        target: /config
+        read_only: true
+        bind:
+          create_host_path: false
     environment:
       - TZ=${TZ:-America/Chicago}
     ports:
