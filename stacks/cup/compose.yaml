@@ -23,11 +23,11 @@ services:
     # subcommand: `cup [OPTIONS] [COMMAND]`.
     command: ["-s", "tcp://socket-proxy:2375", "-c", "/config/cup.json", "serve"]
     volumes:
-      # cup.json: Cup's config. A private ghcr image makes Cup exit at
-      # startup, and images.exclude does not prevent it (README). Site data, as a directory from the SITE_DIR checkout
-      # (see ytdl-sub); a missing checkout stops the container.
+      # cup.json holds the ghcr.io credential (README, "A private image");
+      # a secret, so it lives outside git. A missing directory stops the
+      # container instead of mounting an empty one.
       - type: bind
-        source: ${SITE_DIR:?set SITE_DIR in .env -- the site-data checkout}/stacks/cup/site
+        source: ${CUP_CONFIG_DIR:?set CUP_CONFIG_DIR in .env -- see .env.example}
         target: /config
         read_only: true
         bind:
