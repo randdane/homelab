@@ -43,6 +43,11 @@ reallocated, 0 pending and 0 uncorrectable sectors, at 772 h. `/dev/nvme0n1`
 was 2% used with 100% spare, 0 media errors, at 13,117 h. The notification
 arrived. An unreadable device makes the run exit 2 ("incomplete"), never a pass.
 
+**From 2026-10-02 to 2026-12-21 no push from `pve` arrived.** VM 101's firewall
+went default-deny and admitted ntfy (2586) from Home Assistant only, so the
+host's pushes timed out; the heartbeats of 2026-11-01 and 2026-12-01 failed
+silently. `101.fw` now admits `pve` too (lessons-learned §38).
+
 ---
 
 ## The configuration

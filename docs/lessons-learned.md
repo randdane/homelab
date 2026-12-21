@@ -2135,3 +2135,29 @@ When a power cut does happen, read the alert topic first. Pages are
 ordered by onset; probes from the server find what is loudest there.
 Incident report:
 `homelab-private/docs/incident_reports/2026-12-21-power-cut-latent-restart-failures.md`.
+
+---
+
+## 38. A default-deny firewall denies your alerts too, and the alert that would say so travels the same way
+
+On 2026-10-02 VM 101's guest firewall went default-deny. Port 2586 (ntfy)
+was opened to Home Assistant only, because every other client seemed to use
+the tailnet or loopback. One didn't: the Proxmox host itself posts to ntfy on
+the VM's LAN address, for `smartd` alerts and the monthly SMART heartbeat
+(`docs/smart.md`). From that day every one of those pushes timed out. The
+heartbeats on 2026-11-01 and 2026-12-01 failed in the host's journal and
+nowhere else. Found 2026-12-21, when the first UPS event from the host
+timed out the same way (`docs/ups.md`).
+
+The heartbeat existed for exactly this case, a broken alerter. It failed,
+and its failure was reported through the same broken path. A heartbeat only
+proves the path when someone notices it **not arriving**.
+
+- **Before a default-deny change, list every client of each port by
+  reading the senders' config**, not only the listeners' docs. Here
+  `grep -r NTFY_URL` on each host would have found the host.
+- **A heartbeat needs an absence check that lives off its own path.** The
+  weekly backup to the backup server already has one (healthchecks.io);
+  the monthly SMART report does not.
+- **Prove a new alert source end to end at install**: send one real
+  message and see it arrive, not only `exit 0` from the script.
