@@ -13,6 +13,7 @@ all:
             - ata-EXAMPLE_DISK_SERIAL2
             - nvme-EXAMPLE_NVME_SERIAL
           pve_lxc_security_only: [102]
+          pve_ups: { desc: CyberPower GX1500U }   # optional; NUT over USB (docs/ups.md)
           pve_dir_storages:
             - { id: tank-backups, path: /tank/backups }
           pve_backup_jobs:

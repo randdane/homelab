@@ -12,6 +12,8 @@
 #   pve_dir_storages        directory storages for backups (created if missing)
 #   pve_backup_jobs         vzdump jobs: id, options as pvesh takes them, and an
 #                           optional hook script from $SITE_DIR/pve/
+#   pve_ups                 optional, { desc: ... }: a USB UPS watched by NUT,
+#                           which shuts the host down on a long cut (docs/ups.md)
 # and put one <vmid>.fw per guest in $SITE_DIR/pve/firewall/. Optional:
 # $SITE_DIR/pve/cluster.fw and $SITE_DIR/pve/host.fw replace the defaults
 # below (an open host); outside firewall/ so the per-guest glob skips them.
@@ -52,6 +54,11 @@
         name: smartmontools
         state: restarted
         daemon_reload: true
+
+    # nut-driver@ups is made from ups.conf by the enumerator; resync before
+    # the restart, or a changed section restarts the old instance.
+    - name: Restart NUT
+      ansible.builtin.shell: upsdrvsvcctl resync && systemctl restart nut-driver.target nut-server nut-monitor
   tasks:
     # --- SMART (docs/smart.md) ---
     - name: ntfy credentials exist (made by hand, see header)
@@ -311,3 +318,107 @@
       loop: "{{ jobs_live.results }}"
       loop_control:
         label: "{{ item.item.id }}"
+
+    # --- UPS (docs/ups.md) ---
+    - name: UPS
+      when: pve_ups is defined
+      vars:
+        nut_files:
+          nut.conf: |
+            MODE=standalone
+            # Power race: mains back before the UPS cut the outlets, so it
+            # never did. Reboot rather than stay halted (nut.conf(5)).
+            POWEROFF_WAIT=5m
+          ups.conf: |
+            maxretry = 3
+            [ups]
+              driver = usbhid-ups
+              port = auto
+              desc = "{{ pve_ups.desc }}"
+              # CyberPower rounds both down to whole minutes (usbhid-ups(8)).
+              offdelay = 60
+              ondelay = 120
+          upsd.users: |
+            [upsmon]
+              password = {{ nut_pass }}
+              upsmon primary
+          upsmon.conf: |
+            # root: ups-event.sh reads /etc/homelab/ntfy.env and signals upsmon.
+            RUN_AS_USER root
+            MONITOR ups@localhost 1 upsmon {{ nut_pass }} primary
+            SHUTDOWNCMD "/sbin/shutdown -h +0"
+            NOTIFYCMD /usr/sbin/upssched
+            POWERDOWNFLAG /etc/killpower
+            {% for e in ['ONLINE', 'ONBATT', 'LOWBATT', 'FSD', 'COMMOK', 'COMMBAD', 'SHUTDOWN', 'REPLBATT', 'NOCOMM'] %}
+            NOTIFYFLAG {{ e }} SYSLOG+EXEC
+            {% endfor %}
+          upssched.conf: |
+            CMDSCRIPT {{ scripts }}/ups-event.sh
+            PIPEFN /run/nut/upssched.pipe
+            LOCKFN /run/nut/upssched.lock
+            # Ride out short cuts; shut down cleanly long before the battery
+            # is low, rather than trusting the UPS's low-battery estimate.
+            AT ONBATT * START-TIMER onbatt-timeout 600
+            AT ONLINE * CANCEL-TIMER onbatt-timeout
+            {% for e in ['ONLINE', 'ONBATT', 'LOWBATT', 'FSD', 'COMMOK', 'COMMBAD', 'SHUTDOWN', 'REPLBATT', 'NOCOMM'] %}
+            AT {{ e }} * EXECUTE {{ e | lower }}
+            {% endfor %}
+      block:
+        - name: NUT installed
+          ansible.builtin.apt:
+            name: [nut-server, nut-client]
+
+        - name: Event script, from the repo
+          ansible.builtin.copy:
+            src: ../scripts/ups-event.sh
+            dest: "{{ scripts }}/ups-event.sh"
+            mode: "0755"
+
+        # upsd listens on localhost only; the password keeps other local
+        # users from ordering a shutdown. Made on the host, never in git.
+        - name: upsmon password, made once
+          ansible.builtin.shell: umask 077 && openssl rand -hex 16 | tr -d '\n' >| /etc/homelab/nut-upsmon.pass
+          args:
+            creates: /etc/homelab/nut-upsmon.pass
+
+        - name: upsmon password, read
+          ansible.builtin.slurp:
+            src: /etc/homelab/nut-upsmon.pass
+          register: nut_pass_file
+          failed_when: false
+          no_log: true
+
+        # Two tasks so --diff shows the files without the password.
+        - name: NUT config
+          ansible.builtin.copy:
+            dest: /etc/nut/{{ item }}
+            content: "{{ nut_files[item] }}"
+            owner: root
+            group: nut
+            mode: "0640"
+          loop: [nut.conf, ups.conf, upssched.conf]
+          notify: Restart NUT
+          # A dry run has not installed NUT, so /etc/nut does not exist yet.
+          ignore_errors: "{{ ansible_check_mode }}"
+
+        - name: NUT config holding the password
+          vars:
+            nut_pass: "{{ nut_pass_file.content | default('') | b64decode or 'made-on-first-run' }}"
+          ansible.builtin.copy:
+            dest: /etc/nut/{{ item }}
+            content: "{{ nut_files[item] }}"
+            owner: root
+            group: nut
+            mode: "0640"
+          loop: [upsd.users, upsmon.conf]
+          no_log: true
+          notify: Restart NUT
+          ignore_errors: "{{ ansible_check_mode }}"
+
+        - name: NUT services enabled
+          ansible.builtin.systemd_service:
+            name: "{{ item }}"
+            enabled: true
+            state: started
+          loop: [nut-driver-enumerator.path, nut-server, nut-monitor]
+          ignore_errors: "{{ ansible_check_mode }}"
