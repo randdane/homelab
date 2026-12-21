@@ -1609,6 +1609,17 @@ the container fine and the process never re-reads it. Both end the same way: a
 repo that is right, a service that is wrong, and nothing that disagrees out
 loud until a restart.
 
+
+### Further case, 2026-12-21: a new neighbour broke Cup's startup
+
+Cup ran from 2026-11-29 and served fine. On 2026-12-14 a private ghcr image
+was deployed beside it. At startup Cup asks ghcr for one anonymous token
+covering every local ghcr image, and a private image turns that request
+into a 401 that Cup exits on. Nothing about Cup itself changed, and nothing
+showed until a power cut restarted it a week later. It then crash-looped 51
+times. The change that breaks a service's next start may not be to that
+service. Here it was another image on the same host (`stacks/cup/README.md`).
+
 ---
 
 ## 29. A check that cannot answer for one thing will report on everything else
@@ -2081,3 +2092,46 @@ proxy-header change) can break only the monitor's path, and a broken monitor
 fails silently. After an upgrade, the check is **"is its monitor green
 again?"**, not only "does it load in a browser". `check_monitors.py --list`
 shows that in one line per monitor.
+
+---
+
+## 37. A power cut is the restart test nobody scheduled
+
+On 2026-12-21 the house lost power for a few seconds. `dream`, `pve` and
+`pihole` all rebooted at once. Two changes from the previous week failed
+on that start. Both had been working for days:
+
+- **Cup** (§28, further case): a private image deployed beside it made its
+  startup token request fail.
+- **Pi-hole's admin UI** came back bound to loopback only. The web
+  server had been narrowed to its LAN address (plus loopback) to keep it off
+  the iot leg, with the `o` flag. The `o` flag means *optional*: a port
+  that cannot bind is skipped without an error and never retried. `dream`
+  was booting too, so `pihole` had no DHCP lease when FTL started.
+  `NetworkManager-wait-online` timed out, and `network-online.target` was
+  reached anyway. The lease arrived 19 s later, after FTL had dropped both
+  LAN ports.
+
+An ordinary restart of either host would not have shown the Pi-hole fault,
+because `dream` is up and the lease is immediate. **Only a restart that
+takes the dependencies down too reproduces it.** A power cut is that test,
+and it runs at a time you don't choose.
+
+Three guards follow:
+
+- **Restart a changed service once, on purpose, before calling it done.**
+  That catches Cup-shaped faults, where the next start reads something
+  new (§28).
+- **A bind to a specific address depends on that address existing.** Check
+  what happens when it doesn't: boot with the uplink unplugged for a
+  minute. Prefer a wildcard bind with a firewall rule, or a static address.
+  Don't rely on DHCP arriving before the service starts.
+- **`network-online.target` means only that waiting finished.** It does not
+  mean the network is up: a wait-online that fails still reaches the
+  target. A service that needs its address has to tolerate starting
+  without one, or retry.
+
+When a power cut does happen, read the alert topic first. Pages are
+ordered by onset; probes from the server find what is loudest there.
+Incident report:
+`homelab-private/docs/incident_reports/2026-12-21-power-cut-latent-restart-failures.md`.
